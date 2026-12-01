@@ -29,10 +29,16 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
+  // Browsers post what the policy blocks (or would block) to Django, which
+  // logs each violation (api/csp_report.py). report-uri is the older form
+  // Firefox and Safari still use; report-to names the Reporting-Endpoints
+  // entry below for Chromium.
+  "report-uri /api/csp-report",
+  "report-to csp",
 ].join("; ");
 
-// Report-only until it has been clicked through on staging; browsers then log
-// what it would have blocked to the console instead of blocking it.
+// Report-only until the reports show nothing would break; browsers then
+// report what it would have blocked instead of blocking it.
 const cspHeader = "Content-Security-Policy-Report-Only";
 
 const nextConfig: NextConfig = {
@@ -51,7 +57,15 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: [{ key: cspHeader, value: contentSecurityPolicy }] }];
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: cspHeader, value: contentSecurityPolicy },
+          { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
+        ],
+      },
+    ];
   },
   // next/dist/shared/lib/constants.js requires "@swc/helpers/_/_interop_require_default".
   // That subpath's export map lists "module-sync" before "default", so Node >=22.10
