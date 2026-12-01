@@ -30,6 +30,8 @@ test.describe("content security policy", () => {
 
     expect(policy).toContain("default-src 'self'");
     expect(policy).toContain("frame-ancestors 'self'");
+    expect(policy).toContain("report-uri /api/csp-report");
+    expect(headers["reporting-endpoints"]).toBe('csp="/api/csp-report"');
   });
 
   for (const path of PAGES) {
