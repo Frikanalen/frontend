@@ -1,6 +1,13 @@
 2025-05-31 
 # Changelog
 
+## [3.17.0](https://github.com/Frikanalen/frontend/compare/v3.16.0...v3.17.0) (2026-12-01)
+
+
+### Features
+
+* **csp:** send violation reports to /api/csp-report ([#171](https://github.com/Frikanalen/frontend/issues/171)) ([5accd01](https://github.com/Frikanalen/frontend/commit/5accd017258e6cdaaffce0a91ee178dbe37ece9a))
+
 ## [3.16.0](https://github.com/Frikanalen/frontend/compare/v3.15.0...v3.16.0) (2026-11-27)
 
 
