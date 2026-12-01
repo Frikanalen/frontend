@@ -63,6 +63,14 @@ const noSubscription = () => () => {};
 
 export const useCanAirPlay = () => useSyncExternalStore(noSubscription, canAirPlay, () => false);
 
+// False while rendering on the server and during hydration, true from then on.
+const useHydrated = () =>
+  useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+
 type PlayerSource = VideoSrc | DASHSrc | HLSSrc;
 
 export const hlsFirst = (src: string | PlayerSource | PlayerSource[]) =>
@@ -220,6 +228,7 @@ const Player = ({
   teletext,
 }: VideoPlayerProps) => {
   const airPlay = useCanAirPlay();
+  const hydrated = useHydrated();
   const [teletextOpen, setTeletextOpen] = useState(false);
   // vidstack types mediaProps as plain HTMLAttributes but spreads it onto the <video>.
   const mediaProps: MediaHTMLAttributes<HTMLMediaElement> | undefined = preload
@@ -262,15 +271,23 @@ const Player = ({
           <TeletextViewer onClose={() => setTeletextOpen(false)} />
         </Suspense>
       )}
-      <DefaultVideoLayout
-        icons={defaultLayoutIcons}
-        colorScheme={"system"}
-        slots={
-          teletext
-            ? { beforeFullscreenButton: <TeletextButton onPress={() => setTeletextOpen(true)} /> }
-            : undefined
-        }
-      />
+      {/* vidstack's tooltips can't be rendered on the server: their constructor reaches for
+          `window`. The layout draws them whenever it knows the source is a plain video file
+          (WebM, Ogg), so on most video pages the server render threw, React gave up on the
+          page's Suspense boundary (minified error #419) and the page was built in the browser
+          instead. The controls do nothing before hydration anyway; the poster above is what
+          the server HTML needs. */}
+      {hydrated && (
+        <DefaultVideoLayout
+          icons={defaultLayoutIcons}
+          colorScheme={"system"}
+          slots={
+            teletext
+              ? { beforeFullscreenButton: <TeletextButton onPress={() => setTeletextOpen(true)} /> }
+              : undefined
+          }
+        />
+      )}
     </MediaPlayer>
   );
 };
