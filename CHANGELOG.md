@@ -1,6 +1,13 @@
 2025-05-31 
 # Changelog
 
+## [3.17.1](https://github.com/Frikanalen/frontend/compare/v3.17.0...v3.17.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **player:** render vidstack controls only after hydration ([#173](https://github.com/Frikanalen/frontend/issues/173)) ([117d688](https://github.com/Frikanalen/frontend/commit/117d688e3aa2d1d842d3ea9bf6f82edc7adba2ed))
+
 ## [3.17.0](https://github.com/Frikanalen/frontend/compare/v3.16.0...v3.17.0) (2026-12-01)
 
 
