@@ -80,9 +80,9 @@ export default async function Page() {
           Sendetid fra en fast sendeflate fyller seg selv: først det nyeste som ikke har vært sendt,
           deretter arkivet, det som er sendt minst først. Organisasjonen kan la en sendeflate følge
           en av seriene sine. Gjør dere ingenting, blir sendetiden likevel fylt, og nye opplastinger
-          kommer med helt frem til et døgn før sending. Videoer dere velger selv, blir stående
-          først, og resten fylles rundt dem. Slå av <em>Fyll resten av tiden automatisk</em> for å
-          sende bare det dere selv har satt opp.
+          kommer med frem til fristen. Det som er fylt da, er det som sendes. Videoer dere velger
+          selv, blir stående først, og resten fylles rundt dem. Slå av{" "}
+          <em>Fyll resten av tiden automatisk</em> for å sende bare det dere selv har satt opp.
         </p>
 
         <h2>Video som ikke er ferdig</h2>
