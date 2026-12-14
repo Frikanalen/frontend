@@ -243,6 +243,9 @@ const Player = ({
       poster={poster}
       aspectRatio="16/9"
       load="play"
+      // iPhone Safari otherwise hands the video to its own fullscreen player on play,
+      // and none of these controls (the teletext button among them) are shown there.
+      playsInline
       preload={preload}
       currentTime={startTime}
       onProviderChange={onProviderChange}
