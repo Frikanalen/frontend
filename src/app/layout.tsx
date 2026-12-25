@@ -49,10 +49,10 @@ export default function RootLayout({
         className={`${schibsted.variable} ${geistMono.variable} font-sans antialiased text-foreground`}
       >
         <Providers>
-          <div className="flex flex-col items-center min-h-screen">
+          <div data-channel className="flex flex-col items-center min-h-screen">
             {/* The channel bar: the same dark "stage" the player sits on, so
                 on the front page the two read as one surface. */}
-            <div className="w-full bg-stage text-stage-foreground">
+            <div data-stage className="w-full bg-stage text-stage-foreground">
               <BrandStripe />
               <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-10 gap-y-1 px-4 py-3 sm:px-6">
                 <Link href="/" aria-label="Frikanalen, til forsiden" className="shrink-0">

@@ -1,5 +1,6 @@
 import { Live } from "@/components/stream/live";
 import { getScheduleForToday } from "@/app/getScheduleForToday";
+import { StageLight } from "@/app/frontpage/StageLight";
 import { NowNextPanel } from "@/app/frontpage/NowNextPanel";
 import { TonightStrip } from "@/app/frontpage/TonightStrip";
 import { FromArchive } from "@/app/frontpage/FromArchive";
@@ -46,6 +47,12 @@ const NewestVideos = async () => {
 const NowNext = async () => <NowNextPanel schedule={await getScheduleForToday()} />;
 const Tonight = async () => <TonightStrip schedule={await getScheduleForToday()} />;
 
+/** The light is the request's, not the build's, hence connection(). */
+const Light = async () => {
+  await connection();
+  return <StageLight />;
+};
+
 /**
  * The front page. Everything but the schedule and the newest videos is the
  * same for everyone and always, so it is served as a static shell at once;
@@ -56,23 +63,21 @@ export default function Home() {
     <main className="w-full grow">
       {/* The stage: the channel itself, on the same dark surface as the bar
           above it. Everything below is about the channel, on paper. */}
-      <div className="bg-stage text-stage-foreground">
+      <Suspense fallback={null}>
+        <Light />
+      </Suspense>
+      <div data-stage className="bg-stage text-stage-foreground">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-2 pb-12 sm:px-6">
           <aside aria-label="Frikanalen i unntakstilstand">
             <Link
               href="/unntakstilstand"
-              className="block border border-stage-line px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stage-foreground sm:px-5"
+              className="flex flex-wrap gap-x-4 gap-y-1 border-y border-stage-line py-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stage-foreground"
             >
-              <p className="text-lg font-bold">Frikanalen i unntakstilstand</p>
-              <p className="mt-1 max-w-4xl text-stage-muted">
-                Inntil klagen vår til Enhetsregisteret er behandlet og situasjonen er avklart,
-                formidler vi ikke innhold fra medlemmene som sto bak forsøket på å overta styringen
-                av kanalen.
-              </p>
-              <p className="mt-2 underline underline-offset-4">Les redegjørelsen →</p>
+              <span className="font-bold">Frikanalen i unntakstilstand</span>
+              <span className="underline underline-offset-4">Les redegjørelsen →</span>
             </Link>
           </aside>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2.25fr)_minmax(18rem,1fr)] lg:gap-11">
             <Live />
             {/* Holds the column's height so the player doesn't move when
                 the schedule arrives. */}
@@ -83,37 +88,36 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 px-4 pt-16 sm:px-6 lg:gap-20 lg:pt-20">
-        <section className="grid grid-cols-1 items-end gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <h2 className="text-5xl leading-[1.02] font-extrabold tracking-tighter text-balance sm:text-6xl">
-            Sivilsamfunnets egen TV‑kanal.
-          </h2>
-          <div className="flex flex-col gap-3 text-lg text-default-800">
-            <p>
-              Frikanalen er sivilsamfunnets videoplattform. Her lager og sender organisasjonene
-              programmene selv, og hvert medlem er selv ansvarlig for innholdet i sine sendinger.
-            </p>
-            <Link
-              className="self-start py-1 font-semibold text-primary-700 hover:underline"
-              href="/about"
-            >
-              Om Frikanalen →
-            </Link>
-          </div>
-        </section>
+      <div className="bg-canvas">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 px-4 py-16 sm:px-6 lg:gap-20 lg:py-20">
+          <section className="grid grid-cols-1 items-end gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <h2 className="text-5xl leading-[1.02] font-extrabold tracking-tighter text-balance sm:text-6xl">
+              Sivilsamfunnets egen TV‑kanal.
+            </h2>
+            <div className="flex flex-col gap-3 text-lg text-default-800">
+              <p>
+                Frikanalen er sivilsamfunnets videoplattform. Her lager og sender organisasjonene
+                programmene selv, og hvert medlem er selv ansvarlig for innholdet i sine sendinger.
+              </p>
+              <Link
+                className="self-start py-1 font-semibold text-primary-700 hover:underline"
+                href="/about"
+              >
+                Om Frikanalen →
+              </Link>
+            </div>
+          </section>
 
-        <Suspense fallback={null}>
-          <Tonight />
-        </Suspense>
-        <Suspense fallback={null}>
-          <NewestVideos />
-        </Suspense>
+          <Suspense fallback={null}>
+            <Tonight />
+          </Suspense>
+          <Suspense fallback={null}>
+            <NewestVideos />
+          </Suspense>
+        </div>
       </div>
 
-      <section
-        aria-labelledby="join-heading"
-        className="mt-16 -mb-16 bg-brand-deep text-white lg:mt-20"
-      >
+      <section aria-labelledby="join-heading" className="-mb-16 bg-brand-deep text-white">
         <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-x-16 gap-y-6 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:py-20">
           <h2
             className="text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl"

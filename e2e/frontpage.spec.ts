@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { stubApi } from "./support/api";
 
 /**
@@ -54,5 +54,29 @@ test.describe("the front page without a backend", () => {
     await expect(page.locator('a[href="/organization/undefined"]')).toHaveCount(0);
     await expect(page.locator('a[href="/video/undefined"]')).toHaveCount(0);
     await expect(page.getByText("Uten programnavn")).toHaveCount(0);
+  });
+});
+
+test.describe("the light on the stage", () => {
+  const barColour = (page: Page) =>
+    page
+      .locator("[data-stage]")
+      .first()
+      .evaluate((bar) => getComputedStyle(bar).backgroundColor);
+  const CHARCOAL = "rgb(21, 24, 27)";
+  const LIT = "rgba(0, 0, 0, 0)";
+
+  test("follows the visitor onto and off the front page", async ({ page }) => {
+    await stubApi(page);
+    await page.goto("/");
+    await expect.poll(() => barColour(page)).toBe(LIT);
+
+    // A client-side navigation: the front page stays in the document, hidden.
+    await page.getByRole("link", { name: "Om oss" }).first().click();
+    await page.waitForURL("**/about");
+    await expect.poll(() => barColour(page)).toBe(CHARCOAL);
+
+    await page.getByRole("link", { name: "Frikanalen, til forsiden" }).click();
+    await expect.poll(() => barColour(page)).toBe(LIT);
   });
 });
