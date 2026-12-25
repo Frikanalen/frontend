@@ -8,9 +8,6 @@ import { useNow } from "@/app/frontpage/useNow";
 /** How many coming programmes are listed under the one on air. */
 const UPCOMING = 2;
 
-/** Start times are the page's loudest type; titles stay calm beside them. */
-const FIGURE = "leading-[0.8] font-extrabold tracking-[-0.04em]";
-
 const nameOf = (item: ScheduleitemRead) =>
   item.video?.name || item.defaultName || "Uten programnavn";
 
@@ -40,16 +37,13 @@ export const NowNextPanel = ({ schedule }: { schedule: ScheduleitemRead[] }) => 
       <div className="flex flex-col gap-2.5">
         {currentProgram ? (
           <>
-            <p className="text-lg font-bold">Nå</p>
-            <p className="flex items-baseline gap-3.5">
-              <span className={`text-[5.25rem] sm:text-[6.5rem] ${FIGURE}`}>
-                {formatOsloTime(currentProgram.starttime)}
-              </span>
-              <span className="whitespace-nowrap text-stage-muted">
-                til {formatOsloTime(currentProgram.endtime)}
+            <p>
+              <span className="font-bold">Nå</span>{" "}
+              <span className="text-stage-muted">
+                {formatOsloTime(currentProgram.starttime)}–{formatOsloTime(currentProgram.endtime)}
               </span>
             </p>
-            <h1 className="mt-4 text-2xl leading-tight font-semibold text-balance">
+            <h1 className="text-3xl leading-[1.12] font-bold tracking-tight text-balance wrap-break-word sm:text-4xl">
               {/* A programme without a video behind it - a default name off
                   the weekly plan - has no page to go to, so it stays text. */}
               {currentProgram.video ? (
@@ -101,11 +95,11 @@ export const NowNextPanel = ({ schedule }: { schedule: ScheduleitemRead[] }) => 
                 className="flex gap-3 border-t border-stage-line py-3.5 first:border-t-0 first:pt-0"
                 key={item.id}
               >
-                <span className={`w-20 shrink-0 pt-1 text-[1.75rem] ${FIGURE}`}>
+                <span className="w-12 shrink-0 leading-snug text-stage-muted">
                   {formatOsloTime(item.starttime)}
                 </span>
                 <span className="min-w-0">
-                  <span className="line-clamp-2 leading-snug font-medium">
+                  <span className="line-clamp-2 leading-snug font-semibold">
                     {item.video ? (
                       <Link className="hover:underline" href={`/video/${item.video.id}`}>
                         {nameOf(item)}
