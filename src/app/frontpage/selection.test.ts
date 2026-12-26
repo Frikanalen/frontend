@@ -1,52 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduleitemRead, Video } from "@/generated/frikanalenDjangoAPI.schemas";
-import { onePerOrganization, pickTonight, withLead } from "./selection";
-
-/** A programme at an Oslo wall-clock time in winter (UTC+1). */
-const at = (day: number, time: string, minutes = 45) => {
-  const start = new Date(`2026-12-${day}T${time}:00+01:00`);
-  return {
-    id: start.getTime(),
-    defaultName: `${day} ${time}`,
-    starttime: start.toISOString(),
-    endtime: new Date(start.getTime() + minutes * 60_000).toISOString(),
-    video: null,
-  } as unknown as ScheduleitemRead;
-};
-
-const schedule = [
-  at(25, "22:05"),
-  at(26, "12:00"),
-  at(26, "18:00"),
-  at(26, "19:00"),
-  at(26, "19:55", 3),
-  at(26, "21:00"),
-  at(26, "22:05"),
-  at(26, "23:00"),
-  at(27, "18:30"),
-];
-const tonightAt = (time: string) =>
-  pickTonight(schedule, new Date(`2026-12-26T${time}:00+01:00`).getTime()).map(
-    ({ defaultName }) => defaultName,
-  );
-
-describe("pickTonight", () => {
-  it("picks the first four of the evening, without the daytime and the fillers", () => {
-    expect(tonightAt("13:00")).toEqual(["26 18:00", "26 19:00", "26 21:00", "26 22:05"]);
-  });
-
-  it("leaves out what has already started", () => {
-    expect(tonightAt("19:10")).toEqual(["26 21:00", "26 22:05", "26 23:00"]);
-  });
-
-  it("is empty once the list beside the player covers the rest", () => {
-    expect(tonightAt("21:30")).toEqual([]);
-  });
-
-  it("is empty without a schedule", () => {
-    expect(pickTonight([])).toEqual([]);
-  });
-});
+import type { Video } from "@/generated/frikanalenDjangoAPI.schemas";
+import { onePerOrganization, withLead } from "./selection";
 
 describe("onePerOrganization", () => {
   const video = (id: number, organization: number) =>

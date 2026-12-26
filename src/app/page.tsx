@@ -2,13 +2,12 @@ import { Live } from "@/components/stream/live";
 import { getScheduleForToday } from "@/app/getScheduleForToday";
 import { StageLight } from "@/app/frontpage/StageLight";
 import { NowNextPanel } from "@/app/frontpage/NowNextPanel";
-import { Evening } from "@/app/frontpage/Evening";
-import { hasStill, onePerOrganization, pickTonight, withLead } from "@/app/frontpage/selection";
+import { onePerOrganization } from "@/app/frontpage/selection";
 import { Wing } from "@/app/frontpage/Wing";
 import { FromArchive } from "@/app/frontpage/FromArchive";
 import { LatestNews } from "@/app/frontpage/LatestNews";
 import { fetchArticles, frontPageArticles } from "@/app/news/articles";
-import { ssrVideosList, ssrVideosRetrieve } from "@/generated/ssr/videos/videos";
+import { ssrVideosList } from "@/generated/ssr/videos/videos";
 import { Video } from "@/generated/frikanalenDjangoAPI.schemas";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -52,31 +51,6 @@ const NewestVideos = async () => {
 };
 
 const NowNext = async () => <NowNextPanel schedule={await getScheduleForToday()} />;
-
-/** Where a video's still is. The schedule says that there is one, but not its address. */
-const fetchStill = async (id: number): Promise<string | undefined> => {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("videos");
-
-  const { data, status } = await ssrVideosRetrieve(id);
-  if (status !== 200) throw new Error(`the API answered ${status}`);
-  return data.files?.largeThumb?.url;
-};
-
-/** Tonight's programmes, while there is an evening left. */
-const Tonight = async () => {
-  const items = pickTonight(await getScheduleForToday());
-  const { lead } = withLead(items, hasStill);
-  const still =
-    lead?.video && hasStill(lead)
-      ? await fetchStill(lead.video.id).catch((error: unknown) => {
-          console.error("Could not load the evening's picture", error);
-          return undefined;
-        })
-      : undefined;
-  return <Evening items={items} still={still} />;
-};
 
 /** The articles that are still news. Like the archive, the page does without them if it must. */
 const News = async () => {
@@ -151,9 +125,6 @@ export default function Home() {
 
           <Suspense fallback={null}>
             <News />
-          </Suspense>
-          <Suspense fallback={null}>
-            <Tonight />
           </Suspense>
           <Suspense fallback={null}>
             <NewestVideos />
