@@ -63,16 +63,16 @@ export default async function Page() {
           <li>Videoene må samlet få plass i sendetiden. Det som er igjen, viser grafikk.</li>
         </ul>
 
-        <h2>Frist</h2>
+        <h2>Når listen låses</h2>
         <p>
           Ved midnatt natt til mandag, uken før sending, låses planen for hele uken. Frem til da kan
           dere endre listen så ofte dere vil. Deretter lages sendeplanen av den. Slik vet seere og
           programoversikter hva som sendes, en uke i forveien.
         </p>
         <p>
-          Trenger dere å endre noe etter fristen, for eksempel rundt en direktesending, kan dere be
-          om det fra den låste sendetiden. Godkjenner Frikanalen det, kan listen endres helt frem
-          til sending.
+          Trenger dere å endre noe etter at listen er låst, for eksempel rundt en direktesending,
+          kan dere be om det fra den låste sendetiden. Godkjenner Frikanalen det, kan listen endres
+          helt frem til sending.
         </p>
 
         <h2>Automatisk fylling</h2>
@@ -80,23 +80,23 @@ export default async function Page() {
           Sendetid fra en fast sendeflate fyller seg selv: først det nyeste som ikke har vært sendt,
           deretter arkivet, det som er sendt minst først. Organisasjonen kan la en sendeflate følge
           en av seriene sine. Gjør dere ingenting, blir sendetiden likevel fylt, og nye opplastinger
-          kommer med helt frem til et døgn før sending. Videoer dere velger selv, blir stående
-          først, og resten fylles rundt dem. Slå av <em>Fyll resten av tiden automatisk</em> for å
-          sende bare det dere selv har satt opp.
+          kommer med helt til listen låses. Det som står i listen da, er det som sendes. Videoer
+          dere velger selv, blir stående først, og resten fylles rundt dem. Slå av{" "}
+          <em>Fyll resten av tiden automatisk</em> for å sende bare det dere selv har satt opp.
         </p>
 
         <h2>Video som ikke er ferdig</h2>
         <p>
-          Blir ikke filen ferdig før fristen, kan dere opprette videoen først, med tittel og lengde
-          fylt inn for hånd, og sette den på listen. Filen kan lastes opp senere. Er den ikke kommet
-          når sendingen starter, vises en melding om at programmet ikke er tilgjengelig.
+          Blir ikke filen ferdig før listen låses, kan dere opprette videoen først, med tittel og
+          lengde fylt inn for hånd, og sette den på listen. Filen kan lastes opp senere. Er den ikke
+          kommet når sendingen starter, vises en melding om at programmet ikke er tilgjengelig.
         </p>
 
         <h2>Tid uten program</h2>
         <p>
-          Sendetid som ikke er fylt ved fristen, også tid som blir igjen etter siste video, går tapt
-          for organisasjonen. Den kan da omdisponeres av Frikanalen. Blir den stående tom, viser
-          kanalen grafikk.
+          Sendetid som ikke er fylt når listen låses, også tid som blir igjen etter siste video, går
+          tapt for organisasjonen. Den kan da omdisponeres av Frikanalen. Blir den stående tom,
+          viser kanalen grafikk.
         </p>
 
         <p>

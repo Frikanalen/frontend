@@ -324,8 +324,9 @@ export const NewAirtimePanel = ({
         {mode === "video" ? "Gi sendetid med videoen" : "Gi sendetid"}
       </Button>
       <p className="text-xs text-default-600">
-        Sendetiden gis med en gang, uten forespørsel. Er den vanlige fristen passert, kan listen
-        endres helt frem til sending, og den kommer på sendeplanen med en gang.
+        Sendetiden gis med en gang, uten forespørsel. Er listen allerede forbi tidspunktet den
+        vanligvis låses, kan den endres helt frem til sending, og den kommer på sendeplanen med en
+        gang.
       </p>
     </form>
   );

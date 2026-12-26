@@ -443,8 +443,10 @@ const Editor = ({
 
       {showsAutomatic && editable ? (
         <p className="border-l-4 border-brand-plum bg-background p-3 text-sm">
-          Sendetiden fyller seg selv hver natt, helt frem til et døgn før sending. Videoer dere
-          legger inn selv, blir stående først, og resten fylles rundt dem.
+          {Date.parse(grant.locksAt) > now
+            ? `Hver natt frem til ${osloDateTime(grant.locksAt)} velges programmene på nytt, så nye opplastinger kommer med. Det som står i listen da, er det som sendes.`
+            : "Listen fylles ikke automatisk lenger. Det som står her nå, er det som sendes."}{" "}
+          Videoer dere legger inn selv, blir stående først, og resten fylles rundt dem.
         </p>
       ) : null}
 
