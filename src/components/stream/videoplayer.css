@@ -4,8 +4,8 @@
 }
 
 /*
-  The live stream has no poster frame, so before playback there is nothing in
-  the player but its own background. The player sits on the dark "stage", so
+  Before playback the live player shows recent stills of the stream
+  (LiveStills), and its own background while it has none. The player sits on the dark "stage", so
   the frame is a shade darker than that: it reads as a screen set into the
   stage rather than as a hole in it, in both themes.
 
