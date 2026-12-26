@@ -257,6 +257,12 @@
 
 /* Existing site utilities are retained as aliases for HeroUI v2 color names. */
 @theme inline {
+  --animate-still-in: still-in 1.5s ease-in-out;
+  @keyframes still-in {
+    from {
+      opacity: 0;
+    }
+  }
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --color-canvas: var(--canvas);
   --color-stage: var(--stage);

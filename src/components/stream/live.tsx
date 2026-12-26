@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { LiveStills } from "@/components/stream/LiveStills";
 import { LiveBadge } from "@/components/stream/nowNextOverlay";
 
 const VideoPlayer = dynamic(() => import("@/components/stream/VideoPlayer"), {
@@ -13,7 +14,12 @@ export const Live = () => (
       src="/stream/index.m3u8"
       preload="none"
       teletext
-      overlay={<LiveBadge />}
+      overlay={
+        <>
+          <LiveStills />
+          <LiveBadge />
+        </>
+      }
     />
   </div>
 );
