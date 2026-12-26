@@ -40,16 +40,16 @@ export const dateOf = ({ publishedTime }: Pick<Bulletin, "publishedTime">) =>
   publishedTime ? format(inOsloTime(publishedTime), "d. MMMM yyyy", { locale: nb }) : "";
 
 const FRONT_PAGE_DAYS = 14;
+const FRONT_PAGE_ARTICLES = 3;
 
 /**
- * The article the front page points to: the newest, for as long as it is
+ * The articles on the front page: the newest few, each for as long as it is
  * news. That is until the bulletin's own end, or two weeks if it has none.
  */
-export const frontPageArticle = (articles: Bulletin[], now = Date.now()): Bulletin | null => {
-  const [newest] = articles;
-  if (!newest?.publishedTime) return null;
-  const until = newest.endsAt
-    ? Date.parse(newest.endsAt)
-    : Date.parse(newest.publishedTime) + FRONT_PAGE_DAYS * 86_400_000;
-  return now < until ? newest : null;
-};
+export const frontPageArticles = (articles: Bulletin[], now = Date.now()) =>
+  articles
+    .filter(({ endsAt, publishedTime }) => {
+      if (endsAt) return now < Date.parse(endsAt);
+      return !!publishedTime && now < Date.parse(publishedTime) + FRONT_PAGE_DAYS * 86_400_000;
+    })
+    .slice(0, FRONT_PAGE_ARTICLES);

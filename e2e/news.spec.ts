@@ -9,8 +9,8 @@ test.describe("news", () => {
   test("leads from the front page to the article", async ({ page }) => {
     await page.goto("/");
     await page
-      .getByRole("complementary", { name: "Fra Frikanalen" })
-      .getByRole("link", { name: /Direkte fra havna/ })
+      .getByRole("region", { name: "Nyheter" })
+      .getByRole("link", { name: "Direkte fra havna" })
       .click();
 
     await expect(page).toHaveURL("/news/direkte-fra-havna");

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Bulletin } from "@/generated/frikanalenDjangoAPI.schemas";
-import { dateOf, frontPageArticle, summaryOf } from "./articles";
+import { dateOf, frontPageArticles, summaryOf } from "./articles";
 
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 
@@ -17,14 +17,12 @@ describe("news articles", () => {
     expect(dateOf(article({}))).toBe("27. desember 2026");
   });
 
-  it("keeps the newest on the front page while it is news", () => {
-    const newest = article({ heading: "Ny" });
-    const older = article({ heading: "Gammel" });
-    expect(frontPageArticle([], at("2026-12-27T00:00:00Z"))).toBeNull();
-    expect(frontPageArticle([newest, older], at("2026-12-30T00:00:00Z"))).toBe(newest);
-    expect(frontPageArticle([newest, older], at("2027-01-10T00:00:00Z"))).toBeNull();
+  it("keeps the newest few on the front page while they are news", () => {
+    const open = article({});
     const ending = article({ endsAt: "2026-12-30T15:30:00Z" });
-    expect(frontPageArticle([ending], at("2026-12-30T15:00:00Z"))).toBe(ending);
-    expect(frontPageArticle([ending], at("2026-12-30T16:00:00Z"))).toBeNull();
+    expect(frontPageArticles([open, ending], at("2026-12-30T15:00:00Z"))).toEqual([open, ending]);
+    expect(frontPageArticles([open, ending], at("2026-12-30T16:00:00Z"))).toEqual([open]);
+    expect(frontPageArticles([open, ending], at("2027-01-10T00:00:00Z"))).toEqual([]);
+    expect(frontPageArticles(Array(5).fill(open), at("2026-12-30T00:00:00Z"))).toHaveLength(3);
   });
 });
