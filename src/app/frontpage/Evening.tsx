@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ScheduleitemRead } from "@/generated/frikanalenDjangoAPI.schemas";
 import { formatOsloTime } from "@/lib/osloTime";
-import { hasStill, withLead } from "@/app/frontpage/pickEvening";
+import { hasStill, withLead } from "@/app/frontpage/selection";
 import { SectionHeading } from "@/app/frontpage/SectionHeading";
 
 const nameOf = (item: ScheduleitemRead) =>
@@ -36,13 +36,11 @@ const Sender = ({ item }: { item: ScheduleitemRead }) => (
   </>
 );
 
-/** An evening's programmes: one large with its picture, the others as a list beside it. */
+/** This evening's programmes: one large with its picture, the others as a list beside it. */
 export const Evening = ({
-  title,
   items,
   still,
 }: {
-  title: string;
   items: ScheduleitemRead[];
   /** The picture of the leading programme, if it could be had. */
   still?: string;
@@ -52,7 +50,12 @@ export const Evening = ({
 
   return (
     <section aria-labelledby="evening-heading" className="flex flex-col gap-6">
-      <SectionHeading href="/schedule" id="evening-heading" more="Hele sendeplanen" title={title} />
+      <SectionHeading
+        href="/schedule"
+        id="evening-heading"
+        more="Hele sendeplanen"
+        title="I kveld"
+      />
       <div className="grid grid-cols-1 gap-x-11 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <article className="group relative flex min-w-0 flex-col gap-4">
           {still ? (

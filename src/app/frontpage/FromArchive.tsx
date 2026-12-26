@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Video } from "@/generated/frikanalenDjangoAPI.schemas";
 import { formatDuration } from "@/app/video/videoMeta";
-import { withLead } from "@/app/frontpage/pickEvening";
+import { withLead } from "@/app/frontpage/selection";
 import { SectionHeading } from "@/app/frontpage/SectionHeading";
 
 const stillOf = (video: Video) => video.files?.largeThumb?.url;
 
-/** The newest programmes in the archive: one large, the others smaller beside it. */
+/** New programmes in the archive: one large, the others smaller beside it. */
 export const FromArchive = ({ videos }: { videos: Video[] }) => {
   if (videos.length === 0) return null;
   const { lead, rest } = withLead(videos, (video) => Boolean(stillOf(video)));

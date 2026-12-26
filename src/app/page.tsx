@@ -1,9 +1,9 @@
 import { Live } from "@/components/stream/live";
-import { getScheduleFor, getScheduleForToday } from "@/app/getScheduleForToday";
+import { getScheduleForToday } from "@/app/getScheduleForToday";
 import { StageLight } from "@/app/frontpage/StageLight";
 import { NowNextPanel } from "@/app/frontpage/NowNextPanel";
 import { Evening } from "@/app/frontpage/Evening";
-import { hasStill, pickEvening, withLead } from "@/app/frontpage/pickEvening";
+import { hasStill, onePerOrganization, pickTonight, withLead } from "@/app/frontpage/selection";
 import { Wing } from "@/app/frontpage/Wing";
 import { FromArchive } from "@/app/frontpage/FromArchive";
 import { LatestNews } from "@/app/frontpage/LatestNews";
@@ -15,8 +15,11 @@ import { Suspense } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 
+/** How far back to look for four organizations, past one that uploads a lot at once. */
+const NEWEST = 100;
+
 /**
- * The newest programmes published to the web, shared by every visitor for a
+ * The newest programme of each organization, shared by every visitor for a
  * minute. Throws on a bad answer so that the failure isn't what gets cached.
  */
 const fetchNewestVideos = async (): Promise<Video[]> => {
@@ -27,10 +30,10 @@ const fetchNewestVideos = async (): Promise<Video[]> => {
   const { data, status } = await ssrVideosList({
     publish_on_web: true,
     ordering: "-created_time",
-    limit: 4,
+    limit: NEWEST,
   });
   if (status !== 200) throw new Error(`the API answered ${status}`);
-  return data.results ?? [];
+  return onePerOrganization(data.results ?? []);
 };
 
 /**
@@ -61,10 +64,9 @@ const fetchStill = async (id: number): Promise<string | undefined> => {
   return data.files?.largeThumb?.url;
 };
 
-/** Tonight's programmes, or tomorrow's once the evening is nearly over. */
+/** Tonight's programmes, while there is an evening left. */
 const Tonight = async () => {
-  await connection();
-  const { title, items } = await pickEvening(getScheduleFor);
+  const items = pickTonight(await getScheduleForToday());
   const { lead } = withLead(items, hasStill);
   const still =
     lead?.video && hasStill(lead)
@@ -73,7 +75,7 @@ const Tonight = async () => {
           return undefined;
         })
       : undefined;
-  return <Evening items={items} still={still} title={title} />;
+  return <Evening items={items} still={still} />;
 };
 
 /** The articles that are still news. Like the archive, the page does without them if it must. */

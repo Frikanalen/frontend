@@ -26,17 +26,6 @@ const fetchScheduleAround = async (
   return data.results ?? [];
 };
 
-/** The schedule around an Oslo date (YYYY-MM-DD), or an empty one if it can't be had. */
-export const getScheduleFor = cache(async (date: string): Promise<ScheduleitemRead[]> => {
-  await connection();
-  try {
-    return await fetchScheduleAround(date, scheduleGeneration());
-  } catch (error) {
-    console.error("Could not load the front page schedule", error);
-    return [];
-  }
-});
-
 /**
  * Today's schedule for the front page's now/next display, or an empty one if it
  * can't be had.
@@ -52,5 +41,10 @@ export const getScheduleFor = cache(async (date: string): Promise<ScheduleitemRe
  */
 export const getScheduleForToday = cache(async (): Promise<ScheduleitemRead[]> => {
   await connection();
-  return getScheduleFor(formatOsloDateISO(new Date()));
+  try {
+    return await fetchScheduleAround(formatOsloDateISO(new Date()), scheduleGeneration());
+  } catch (error) {
+    console.error("Could not load the front page schedule", error);
+    return [];
+  }
 });
