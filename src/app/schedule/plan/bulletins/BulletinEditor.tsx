@@ -332,7 +332,7 @@ export const BulletinEditor = ({
                 <div ref={setMenus} />
                 {error ? <p role="alert">{formatApiError(error)}</p> : null}
               </Modal.Body>
-              <Modal.Footer>
+              <Modal.Footer className="flex-wrap">
                 {editing ? (
                   <Button
                     className="me-auto"
