@@ -1,6 +1,15 @@
 2025-05-31 
 # Changelog
 
+## [3.18.0](https://github.com/Frikanalen/frontend/compare/v3.17.1...v3.18.0) (2026-12-26)
+
+
+### Features
+
+* **frontpage:** light the stage with the on-air time-of-day palette ([#177](https://github.com/Frikanalen/frontend/issues/177)) ([2f0521f](https://github.com/Frikanalen/frontend/commit/2f0521fbf6fc691cedb61a61fea5342fa1514cb1))
+* **news:** news articles at /news, written with a bulletin ([#180](https://github.com/Frikanalen/frontend/issues/180)) ([675b603](https://github.com/Frikanalen/frontend/commit/675b603833ef5db75c119432165a8159dfe5832b))
+* **player:** show stills of the live stream before playback ([#179](https://github.com/Frikanalen/frontend/issues/179)) ([1654d17](https://github.com/Frikanalen/frontend/commit/1654d17aa40c59c55641ba62cfaba138b535e130))
+
 ## [3.17.1](https://github.com/Frikanalen/frontend/compare/v3.17.0...v3.17.1) (2026-12-01)
 
 
