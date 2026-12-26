@@ -5,10 +5,11 @@ import { useNewsBulletinsList } from "@/generated/news/news";
 import { formatApiError } from "@/lib/formatApiError";
 import { Button } from "@heroui/react";
 import cx from "classnames";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GoNote } from "react-icons/go";
 import { BulletinEditor } from "./BulletinEditor";
-import { placesText, statusOf, statusText, type BulletinStatus } from "./bulletins";
+import { articleIsUp, placesText, statusOf, statusText, type BulletinStatus } from "./bulletins";
 
 const GROUPS: { status: BulletinStatus; title: string; empty?: string }[] = [
   {
@@ -47,6 +48,14 @@ const Row = ({
         {bulletin.template === "notice" ? ` · ${SCREEN_TEMPLATES.notice.toLowerCase()}` : ""}
       </div>
     </div>
+    {articleIsUp(bulletin, now) ? (
+      <Link
+        className="shrink-0 text-sm font-semibold text-link hover:underline"
+        href={`/news/${bulletin.slug}`}
+      >
+        Se artikkelen
+      </Link>
+    ) : null}
     <Button size="sm" variant="tertiary" onPress={onEdit}>
       Endre
     </Button>

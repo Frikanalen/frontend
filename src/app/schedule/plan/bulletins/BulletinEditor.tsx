@@ -18,7 +18,16 @@ import { Button, Modal } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import cx from "classnames";
 import { useState } from "react";
-import { PRIORITIES, instantOf, shortestGapSeconds, whenOf, type When } from "./bulletins";
+import { ArticleFields } from "./ArticleFields";
+import {
+  PRIORITIES,
+  instantOf,
+  shortestGapSeconds,
+  slugFrom,
+  whenOf,
+  type When,
+} from "./bulletins";
+import { refreshNews } from "./refreshNews";
 
 type Draft = ScreenText & {
   onAir: boolean;
@@ -27,6 +36,9 @@ type Draft = ScreenText & {
   startsAt: When | null;
   endsAt: When | null;
   priority: number;
+  article: string;
+  /** The article's address; null follows the heading. */
+  slug: string | null;
 };
 
 const EMPTY: Draft = {
@@ -39,6 +51,8 @@ const EMPTY: Draft = {
   startsAt: null,
   endsAt: null,
   priority: 0,
+  article: "",
+  slug: null,
 };
 
 const draftOf = (bulletin: Bulletin): Draft => ({
@@ -51,6 +65,8 @@ const draftOf = (bulletin: Bulletin): Draft => ({
   startsAt: whenOf(bulletin.startsAt),
   endsAt: whenOf(bulletin.endsAt),
   priority: bulletin.priority ?? 0,
+  article: bulletin.article ?? "",
+  slug: bulletin.slug ?? null,
 });
 
 /** One of the places a bulletin can show, switched on or off. */
@@ -149,7 +165,11 @@ export const BulletinEditor = ({
   const update = useNewsBulletinsPartialUpdate();
   const destroy = useNewsBulletinsDestroy();
   // Mounted afresh each time it opens.
-  const [draft, setDraft] = useState<Draft>(() => (editing ? draftOf(editing) : EMPTY));
+  const [original] = useState<Draft>(() => (editing ? draftOf(editing) : EMPTY));
+  const [draft, setDraft] = useState(original);
+  // The Markdown editor's menus open in here: outside the dialog they would
+  // be out of its reach.
+  const [menus, setMenus] = useState<HTMLElement | null>(null);
   const set = (change: Partial<Draft>) => setDraft((current) => ({ ...current, ...change }));
   const { valid: readable, seconds } = screenTextState(draft);
   const starts = instantOf(draft.startsAt);
@@ -158,7 +178,18 @@ export const BulletinEditor = ({
     (draft.startsAt !== null && !draft.startsAt.date) ||
     (draft.endsAt !== null && !draft.endsAt.date);
   const backwards = starts !== null && ends !== null && Date.parse(ends) <= Date.parse(starts);
-  const valid = readable && draft.text.trim() !== "" && !datesMissing && !backwards;
+  const article = draft.article.trim();
+  const slug = draft.slug ?? slugFrom(draft.heading);
+  // Kept when the article is taken out of a published bulletin: its address is fixed.
+  const slugIsFixed = !!editing?.publishedTime && !!editing.slug;
+  const valid =
+    readable &&
+    draft.text.trim() !== "" &&
+    !datesMissing &&
+    !backwards &&
+    (article === "" || slug !== "");
+  // A long text is easily lost to a click beside the dialog.
+  const changed = JSON.stringify(draft) !== JSON.stringify(original);
   const pending = create.isPending || update.isPending || destroy.isPending;
   const error = create.error ?? update.error ?? destroy.error;
   const title = editing ? "Endre melding" : "Ny melding";
@@ -169,7 +200,11 @@ export const BulletinEditor = ({
     destroy.reset();
     onClose();
   };
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["/api/news/bulletins"] });
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["/api/news/bulletins"] });
+    // It is saved by now: a website that shows it a minute late is no error here.
+    await refreshNews().catch(() => undefined);
+  };
 
   const save = async (isPublished: boolean) => {
     if (!valid) return;
@@ -182,6 +217,8 @@ export const BulletinEditor = ({
       priority: draft.priority,
       startsAt: starts,
       endsAt: ends,
+      article,
+      slug: article || slugIsFixed ? slug : null,
       isPublished,
     };
     if (editing) await update.mutateAsync({ id: editing.id, data });
@@ -199,7 +236,7 @@ export const BulletinEditor = ({
 
   return (
     <Modal isOpen={isOpen} onOpenChange={(open) => (open ? undefined : close())}>
-      <Modal.Backdrop isDismissable={!pending}>
+      <Modal.Backdrop isDismissable={!pending && !changed} isKeyboardDismissDisabled={changed}>
         <Modal.Container scroll="outside" size="cover">
           <Modal.Dialog>
             <form
@@ -284,6 +321,15 @@ export const BulletinEditor = ({
                     </label>
                   </section>
                 </ScreenTextEditor>
+                <ArticleFields
+                  article={draft.article}
+                  menus={menus}
+                  slug={slug}
+                  slugIsFixed={slugIsFixed}
+                  onArticleChange={(article) => set({ article })}
+                  onSlugChange={(slug) => set({ slug })}
+                />
+                <div ref={setMenus} />
                 {error ? <p role="alert">{formatApiError(error)}</p> : null}
               </Modal.Body>
               <Modal.Footer>

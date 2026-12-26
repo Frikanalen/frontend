@@ -4,6 +4,7 @@ import { StageLight } from "@/app/frontpage/StageLight";
 import { NowNextPanel } from "@/app/frontpage/NowNextPanel";
 import { TonightStrip } from "@/app/frontpage/TonightStrip";
 import { FromArchive } from "@/app/frontpage/FromArchive";
+import { fetchArticles, frontPageArticle } from "@/app/news/articles";
 import { ssrVideosList } from "@/generated/ssr/videos/videos";
 import { Video } from "@/generated/frikanalenDjangoAPI.schemas";
 import Link from "next/link";
@@ -47,6 +48,26 @@ const NewestVideos = async () => {
 const NowNext = async () => <NowNextPanel schedule={await getScheduleForToday()} />;
 const Tonight = async () => <TonightStrip schedule={await getScheduleForToday()} />;
 
+/** The newest article, while it is news, on the line above the player. */
+const LatestNews = async () => {
+  await connection();
+  const articles = await fetchArticles().catch((error: unknown) => {
+    console.error("Could not load the front page news", error);
+    return [];
+  });
+  const article = frontPageArticle(articles);
+  if (!article) return null;
+  return (
+    <Link
+      className="flex flex-wrap gap-x-4 gap-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stage-foreground"
+      href={`/news/${article.slug}`}
+    >
+      <span className="font-bold">{article.heading}</span>
+      <span className="underline underline-offset-4">Les saken →</span>
+    </Link>
+  );
+};
+
 /** The light is the request's, not the build's, hence connection(). */
 const Light = async () => {
   await connection();
@@ -68,14 +89,20 @@ export default function Home() {
       </Suspense>
       <div data-stage className="bg-stage text-stage-foreground">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-2 pb-12 sm:px-6">
-          <aside aria-label="Frikanalen i unntakstilstand">
+          <aside
+            aria-label="Fra Frikanalen"
+            className="flex flex-wrap justify-between gap-x-10 gap-y-3 border-y border-stage-line py-3"
+          >
             <Link
               href="/unntakstilstand"
-              className="flex flex-wrap gap-x-4 gap-y-1 border-y border-stage-line py-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stage-foreground"
+              className="flex flex-wrap gap-x-4 gap-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stage-foreground"
             >
               <span className="font-bold">Frikanalen i unntakstilstand</span>
               <span className="underline underline-offset-4">Les redegjørelsen →</span>
             </Link>
+            <Suspense fallback={null}>
+              <LatestNews />
+            </Suspense>
           </aside>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2.25fr)_minmax(18rem,1fr)] lg:gap-11">
             <Live />

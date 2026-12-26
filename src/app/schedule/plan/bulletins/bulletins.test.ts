@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   instantOf,
+  articleIsUp,
   placesText,
   shortestGapSeconds,
+  slugFrom,
   statusOf,
   statusText,
   whenOf,
@@ -41,6 +43,24 @@ describe("bulletins", () => {
     );
     expect(placesText({ onAir: false, onInfographics: true })).toBe("i infografikken");
     expect(placesText({ onAir: false, onInfographics: false })).toBe("ingen steder");
+    expect(placesText({ onAir: true, onInfographics: true, article: "Tekst" })).toBe(
+      "mellom programmer, i infografikken og på nettsiden",
+    );
+  });
+
+  it("makes an address from a heading", () => {
+    expect(slugFrom("Vi sender på nytt!")).toBe("vi-sender-pa-nytt");
+    expect(slugFrom("  Årsmøtet: hva skjer nå, André? ")).toBe("arsmotet-hva-skjer-na-andre");
+    expect(slugFrom("«…»")).toBe("");
+    expect(slugFrom("ord ".repeat(40))).toMatch(/^(ord-){19}ord$/);
+  });
+
+  it("knows when an article can be read", () => {
+    const article = { article: "x", slug: "x", isPublished: true };
+    expect(articleIsUp(article, now)).toBe(true);
+    expect(articleIsUp({ ...article, startsAt: "2026-11-16T08:00:00Z" }, now)).toBe(false);
+    expect(articleIsUp({ ...article, isPublished: false }, now)).toBe(false);
+    expect(articleIsUp({ ...article, article: "" }, now)).toBe(false);
   });
 
   it("knows the shortest gap a bulletin fits in", () => {

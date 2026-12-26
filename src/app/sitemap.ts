@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { ssrOrganizationList } from "@/generated/ssr/organization/organization";
 import { ssrVideosList } from "@/generated/ssr/videos/videos";
+import { fetchArticles } from "@/app/news/articles";
 import type {
   Organization,
   PaginatedVideoList,
@@ -20,6 +21,7 @@ const staticPaths = [
   "/about/join",
   "/about/join/affidavit",
   "/about/statutes",
+  "/news",
   "/schedule/slots",
 ];
 
@@ -92,7 +94,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${BASE_URL}${path}`,
   }));
 
-  const [organizations, videos] = await Promise.allSettled([getOrganizations(), getVideos()]);
+  const [organizations, videos, articles] = await Promise.allSettled([
+    getOrganizations(),
+    getVideos(),
+    fetchArticles(),
+  ]);
+
+  if (articles.status === "fulfilled") {
+    entries.push(
+      ...articles.value.map((article) => ({
+        url: `${BASE_URL}/news/${article.slug}`,
+        lastModified: article.updatedTime,
+      })),
+    );
+  } else {
+    console.error("Failed to add news to sitemap", articles.reason);
+  }
 
   if (organizations.status === "fulfilled") {
     entries.push(
