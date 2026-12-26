@@ -16,6 +16,9 @@ export const OrganizationSeriesParams = OrganizationParams.extend({ seriesId: pk
 export const OrganizationGrantParams = OrganizationParams.extend({ grantId: pk });
 export const OrganizationLiveSourceParams = OrganizationParams.extend({ sourceId: pk });
 
+/** A news article's address, as Django's SlugField allows it. */
+export const ArticleParams = z.object({ slug: z.string().regex(/^[-a-zA-Z0-9_]{1,80}$/) });
+
 /**
  * A schedule day, as the three padded segments the URL carries.
  *

@@ -23,7 +23,8 @@ export default async function Page() {
     <main className="w-full max-w-7xl grow space-y-5 px-4 pt-10 pb-10 sm:px-6">
       <PlanHeader title="Meldinger">
         Frikanalens egne meldinger til seerne. De vises på lufta i pausene mellom programmene og i
-        infografikken, så lenge du bestemmer. En lang melding deles på flere sider.
+        infografikken, så lenge du bestemmer. En lang melding deles på flere sider. En melding kan
+        også ha en hel artikkel på nettsiden, under Nyheter.
       </PlanHeader>
       <BulletinsBoard />
     </main>

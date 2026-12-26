@@ -8,23 +8,18 @@ import {
   type RegisterOptions,
 } from "react-hook-form";
 import { ForwardRefEditor } from "./ForwardRefEditor";
-import type { MDXEditorMethods, MDXEditorProps, Translation } from "@mdxeditor/editor";
+import type { MDXEditorMethods, Translation } from "@mdxeditor/editor";
+import type { MarkdownEditorProps } from "./InitializedMDXEditor";
 import { Card } from "@heroui/react";
 import { Notice } from "@/components/Notice";
 import { mdxEditorNorwegian } from "./mdxEditorNorwegian";
 
 type EditorPassThrough = Omit<
-  MDXEditorProps,
+  MarkdownEditorProps,
   "markdown" | "onChange" | "onBlur" | "ref" | "placeholder" | "onError"
 >;
 
-type MDXEditorFieldProps<
-  TFieldValues extends FieldValues,
-  TName extends FieldPath<TFieldValues>,
-> = {
-  control: Control<TFieldValues>;
-  name: TName;
-  rules?: RegisterOptions<TFieldValues, TName>;
+type FieldLook = {
   label?: string;
   /** Optional short description shown under the label */
   description?: string;
@@ -33,20 +28,32 @@ type MDXEditorFieldProps<
   editorProps?: EditorPassThrough;
 };
 
-export function MDXEditorField<
-  TFieldValues extends FieldValues,
-  TName extends FieldPath<TFieldValues>,
->({
-  control,
+type MarkdownFieldProps = FieldLook & {
+  name: string;
+  value: string;
+  onChange: (_markdown: string) => void;
+  onBlur?: () => void;
+  isRequired?: boolean;
+  /** What is wrong with the text; marks the field as invalid. */
+  error?: string;
+  isInvalid?: boolean;
+};
+
+/** A Markdown text, written as it will look. */
+export function MarkdownField({
   name,
-  rules,
+  value,
+  onChange,
+  onBlur,
+  isRequired = false,
+  error,
+  isInvalid = !!error,
   label,
   description,
   placeholder,
   className,
   editorProps,
-}: MDXEditorFieldProps<TFieldValues, TName>) {
-  const { field, fieldState } = useController({ control, name, rules });
+}: MarkdownFieldProps) {
   const editorRef = useRef<MDXEditorMethods | null>(null);
   // Set when the editor can't read the text (a table, raw HTML, a code
   // block...). It then shows only what came before that point and drops
@@ -58,20 +65,17 @@ export function MDXEditorField<
   const descId = `${baseId}-desc`;
   const errId = `${baseId}-error`;
 
-  const isRequired = !!rules?.required;
-  const isInvalid = !!fieldState.error;
   const editorTranslation = editorProps?.translation;
 
-  // When RHF default values or `reset()` change the field value,
+  // When the value is changed from outside (a form's `reset()`, say),
   // push it into the MDXEditor instance (prop is read once at mount).
   useEffect(() => {
     if (!editorRef.current) return;
-    const next = (field.value as unknown as string) ?? "";
     // Avoid needless updates
-    if (editorRef.current.getMarkdown?.() !== next) {
-      editorRef.current.setMarkdown?.(next);
+    if (editorRef.current.getMarkdown?.() !== value) {
+      editorRef.current.setMarkdown?.(value);
     }
-  }, [field.value]);
+  }, [value]);
 
   // If invalid after validation, move focus to the editor for quick correction
   useEffect(() => {
@@ -124,10 +128,10 @@ export function MDXEditorField<
             ren tekst (Markdown).
           </Notice>
           <textarea
-            name={field.name}
-            value={(field.value as unknown as string) ?? ""}
-            onChange={(event) => field.onChange(event.target.value)}
-            onBlur={field.onBlur}
+            name={name}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onBlur={onBlur}
             placeholder={placeholder}
             aria-label={label}
             aria-required={isRequired || undefined}
@@ -145,14 +149,14 @@ export function MDXEditorField<
           <Card.Content className="w-full bg-default-100 p-0">
             <ForwardRefEditor
               ref={editorRef}
-              markdown={(field.value as unknown as string) ?? ""}
+              markdown={value}
               // The editor tidies the text it is given (spacing, list markers)
               // and reports that as a change; only the editor's own edits count,
               // or every page would open with "unsaved changes".
               onChange={(markdown, initialMarkdownNormalize) => {
-                if (!initialMarkdownNormalize) field.onChange(markdown);
+                if (!initialMarkdownNormalize) onChange(markdown);
               }}
-              onBlur={field.onBlur}
+              onBlur={onBlur}
               placeholder={placeholder}
               aria-required={isRequired || undefined}
               aria-invalid={isInvalid || undefined}
@@ -167,9 +171,38 @@ export function MDXEditorField<
 
       {isInvalid && (
         <Notice status={"danger"} id={errId}>
-          {fieldState.error?.message}
+          {error}
         </Notice>
       )}
     </div>
+  );
+}
+
+type MDXEditorFieldProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = FieldLook & {
+  control: Control<TFieldValues>;
+  name: TName;
+  rules?: RegisterOptions<TFieldValues, TName>;
+};
+
+/** MarkdownField in a react-hook-form form. */
+export function MDXEditorField<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({ control, name, rules, ...look }: MDXEditorFieldProps<TFieldValues, TName>) {
+  const { field, fieldState } = useController({ control, name, rules });
+  return (
+    <MarkdownField
+      {...look}
+      error={fieldState.error?.message}
+      isInvalid={!!fieldState.error}
+      isRequired={!!rules?.required}
+      name={field.name}
+      value={(field.value as string | undefined) ?? ""}
+      onBlur={field.onBlur}
+      onChange={field.onChange}
+    />
   );
 }

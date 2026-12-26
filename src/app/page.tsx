@@ -4,6 +4,8 @@ import { StageLight } from "@/app/frontpage/StageLight";
 import { NowNextPanel } from "@/app/frontpage/NowNextPanel";
 import { TonightStrip } from "@/app/frontpage/TonightStrip";
 import { FromArchive } from "@/app/frontpage/FromArchive";
+import { LatestNews } from "@/app/frontpage/LatestNews";
+import { fetchArticles, frontPageArticles } from "@/app/news/articles";
 import { ssrVideosList } from "@/generated/ssr/videos/videos";
 import { Video } from "@/generated/frikanalenDjangoAPI.schemas";
 import Link from "next/link";
@@ -46,6 +48,16 @@ const NewestVideos = async () => {
 
 const NowNext = async () => <NowNextPanel schedule={await getScheduleForToday()} />;
 const Tonight = async () => <TonightStrip schedule={await getScheduleForToday()} />;
+
+/** The articles that are still news. Like the archive, the page does without them if it must. */
+const News = async () => {
+  await connection();
+  const articles = await fetchArticles().catch((error: unknown) => {
+    console.error("Could not load the front page news", error);
+    return [];
+  });
+  return <LatestNews articles={frontPageArticles(articles)} />;
+};
 
 /** The light is the request's, not the build's, hence connection(). */
 const Light = async () => {
@@ -108,6 +120,9 @@ export default function Home() {
             </div>
           </section>
 
+          <Suspense fallback={null}>
+            <News />
+          </Suspense>
           <Suspense fallback={null}>
             <Tonight />
           </Suspense>

@@ -26,6 +26,9 @@ const bulletin = (overrides: Record<string, unknown> = {}) => ({
   priority: 0,
   onAir: true,
   onInfographics: true,
+  article: "",
+  slug: null,
+  publishedTime: "2026-11-15T10:00:00Z",
   ...overrides,
 });
 
@@ -93,8 +96,8 @@ test.describe("bulletins", () => {
 
     await page.getByRole("button", { name: "Ny melding" }).click();
     const form = page.getByRole("form", { name: "Ny melding" });
-    await form.getByLabel("Overskrift").fill("Til seerne");
-    await form.getByLabel("Tekst").fill(LONG);
+    await form.getByLabel("Overskrift", { exact: true }).fill("Til seerne");
+    await form.getByLabel("Tekst", { exact: true }).fill(LONG);
 
     // One frame of the on-air graphics, on the slate, and the pages beside it.
     const frame = form.locator("iframe");
@@ -129,6 +132,69 @@ test.describe("bulletins", () => {
     expect((created[0] as { endsAt: string }).endsAt).toMatch(/T12:00:00/);
   });
 
+  test("writes an article to go with a bulletin", async ({ page }) => {
+    const created: unknown[] = [];
+    await page.route("**/api/news/bulletins?**", (route) =>
+      route.fulfill({ status: 200, json: page_([]) }),
+    );
+    await page.route("**/api/news/bulletins", (route) => {
+      created.push(route.request().postDataJSON());
+      return route.fulfill({ status: 201, json: bulletin() });
+    });
+    await page.goto("/schedule/plan/bulletins");
+    await waitForHydration(page);
+    await page.getByRole("button", { name: "Ny melding" }).click();
+    const form = page.getByRole("form", { name: "Ny melding" });
+    await form.getByLabel("Overskrift", { exact: true }).fill("Vi sender på nytt!");
+    await form.getByLabel("Tekst", { exact: true }).fill("Kort tekst.");
+
+    const article = form.getByRole("textbox", { name: "Artikkeltekst" });
+    await article.click();
+    // The editor's menus have to be within reach inside the dialog.
+    await form.getByRole("combobox", { name: "Avsnittstype" }).click();
+    await page.getByRole("option", { name: "Overskrift 2" }).click();
+    await article.pressSequentially("Program");
+    await article.press("Enter");
+    await article.pressSequentially("Hele saken.");
+
+    // The address follows the heading until it is written by hand.
+    const address = form.getByLabel("Adresse");
+    await expect(address).toHaveValue("vi-sender-pa-nytt");
+    await address.fill("Ny Start");
+    await expect(address).toHaveValue("ny-start");
+
+    // A click beside the dialog doesn't throw the text away.
+    await page.mouse.click(2, 2);
+    await expect(form).toBeVisible();
+
+    await form.getByRole("button", { name: "Publiser" }).click();
+    await expect.poll(() => created).toHaveLength(1);
+    expect(created[0]).toMatchObject({
+      article: "## Program\n\nHele saken.",
+      slug: "ny-start",
+      isPublished: true,
+    });
+  });
+
+  test("a published article keeps its address", async ({ page }) => {
+    await page.route("**/api/news/bulletins?**", (route) =>
+      route.fulfill({
+        status: 200,
+        json: page_([bulletin({ article: "Hele saken.", slug: "velkommen" })]),
+      }),
+    );
+    await page.goto("/schedule/plan/bulletins");
+    await waitForHydration(page);
+    await expect(page.getByRole("link", { name: "Se artikkelen" })).toHaveAttribute(
+      "href",
+      "/news/velkommen",
+    );
+    await page.getByRole("button", { name: "Endre" }).click();
+    const form = page.getByRole("form", { name: "Endre melding" });
+    await expect(form.getByLabel("Adresse")).toHaveValue("velkommen");
+    await expect(form.getByLabel("Adresse")).toBeDisabled();
+  });
+
   test("a text with too many pages cannot be saved", async ({ page }) => {
     await page.route("**/api/news/bulletins?**", (route) =>
       route.fulfill({ status: 200, json: page_([]) }),
@@ -137,8 +203,8 @@ test.describe("bulletins", () => {
     await waitForHydration(page);
     await page.getByRole("button", { name: "Ny melding" }).click();
     const form = page.getByRole("form", { name: "Ny melding" });
-    await form.getByLabel("Overskrift").fill("For mye");
-    await form.getByLabel("Tekst").fill(Array(7).fill("En side.").join("\n\n"));
+    await form.getByLabel("Overskrift", { exact: true }).fill("For mye");
+    await form.getByLabel("Tekst", { exact: true }).fill(Array(7).fill("En side.").join("\n\n"));
 
     await expect(form).toContainText("Teksten blir 7 sider på skjermen");
     await expect(form.getByRole("button", { name: "Publiser" })).toBeDisabled();

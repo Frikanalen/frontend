@@ -48,10 +48,41 @@ export const statusText = (
 };
 
 /** Where it shows, in words. */
-export const placesText = (bulletin: Pick<Bulletin, "onAir" | "onInfographics">) =>
-  [bulletin.onAir && "mellom programmer", bulletin.onInfographics && "i infografikken"]
-    .filter(Boolean)
-    .join(" og ") || "ingen steder";
+export const placesText = (bulletin: Pick<Bulletin, "onAir" | "onInfographics" | "article">) => {
+  const places = [
+    bulletin.onAir && "mellom programmer",
+    bulletin.onInfographics && "i infografikken",
+    bulletin.article && "på nettsiden",
+  ].filter((place) => typeof place === "string" && place !== "");
+  const last = places.pop();
+  if (!last) return "ingen steder";
+  return places.length ? `${places.join(", ")} og ${last}` : last;
+};
+
+/** How long an address can be: the API's limit. */
+export const SLUG_LENGTH = 80;
+
+/** An article's address made from its heading: "Vi sender på nytt!" → "vi-sender-pa-nytt". */
+export const slugFrom = (heading: string) =>
+  heading
+    .toLowerCase()
+    .replaceAll("æ", "ae")
+    .replaceAll("ø", "o")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, SLUG_LENGTH)
+    .replace(/^-+|-+$/g, "");
+
+/** Whether the article can be read on the website, at `now`. */
+export const articleIsUp = (
+  bulletin: Pick<Bulletin, "article" | "slug" | "isPublished" | "startsAt">,
+  now: number,
+) =>
+  !!bulletin.article &&
+  !!bulletin.slug &&
+  !!bulletin.isPublished &&
+  (!bulletin.startsAt || Date.parse(bulletin.startsAt) <= now);
 
 /*
  * On air a bulletin is shown whole or not at all. A gap between programmes

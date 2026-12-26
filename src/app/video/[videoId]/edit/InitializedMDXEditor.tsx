@@ -21,10 +21,16 @@ import {
   BlockTypeSelect,
 } from "@mdxeditor/editor";
 
+export type MarkdownEditorProps = MDXEditorProps & {
+  /** The headings on offer: those below the ones the page itself has. */
+  headingLevels?: readonly (1 | 2 | 3 | 4 | 5 | 6)[];
+};
+
 export default function InitializedMDXEditor({
   editorRef,
+  headingLevels = [3, 4, 5, 6],
   ...props
-}: { editorRef: ForwardedRef<MDXEditorMethods> | null } & MDXEditorProps) {
+}: { editorRef: ForwardedRef<MDXEditorMethods> | null } & MarkdownEditorProps) {
   // The editor has its own dark palette for its toolbar icons and popups;
   // without it the icons are dark on dark and disabled ones look enabled.
   const { resolvedTheme } = useTheme();
@@ -35,7 +41,7 @@ export default function InitializedMDXEditor({
       // overflow rule a long description spilled over the fields below it.
       contentEditableClassName="prose! dark:prose-invert! min-h-56 max-h-[70vh] grow overflow-y-auto wrap-break-word max-w-none! sm:min-h-80"
       plugins={[
-        headingsPlugin({ allowedHeadingLevels: [3, 4, 5, 6] }),
+        headingsPlugin({ allowedHeadingLevels: headingLevels }),
         listsPlugin(),
         quotePlugin(),
         thematicBreakPlugin(),

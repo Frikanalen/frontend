@@ -21,6 +21,9 @@ export const Footer = async () => (
       <div>© 2009 - {await thisYear()} Foreningen Frikanalen</div>
 
       <div className="flex gap-6">
+        <Link className="py-2 hover:text-stage-foreground" href="/news">
+          Nyheter
+        </Link>
         <Link className="py-2 hover:text-stage-foreground" href="https://github.com/Frikanalen">
           GitHub
         </Link>

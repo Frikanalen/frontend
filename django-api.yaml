@@ -5525,7 +5525,8 @@ paths:
       operationId: news_bulletins_list
       description: |-
         Messages from the channel, shown between programmes by the on-air
-        graphics and in the infographics rotation. Anyone can read the
+        graphics and in the infographics rotation, and as news articles on the
+        website when they have an `article`. Anyone can read the
         published ones; staff see every one and edit them. Highest priority
         first, then newest.
       parameters:
@@ -5550,15 +5551,22 @@ paths:
         - name: placement
           in: query
           description: |-
-            Only the bulletins that are showing there now: `air` for the on-air graphics, `infographics` for the infographics rotation.
+            Only the bulletins that are showing there now: `air` for the on-air graphics, `infographics` for the infographics rotation, `web` for the news articles on the website, newest first. An article stays there after `ends_at`.
 
             * `air` - air
             * `infographics` - infographics
+            * `web` - web
           schema:
             type: string
             enum:
               - air
               - infographics
+              - web
+        - name: slug
+          in: query
+          description: The news article at this address.
+          schema:
+            type: string
       responses:
         '200':
           description: ''
@@ -5686,7 +5694,8 @@ paths:
       operationId: news_bulletins_create
       description: |-
         Messages from the channel, shown between programmes by the on-air
-        graphics and in the infographics rotation. Anyone can read the
+        graphics and in the infographics rotation, and as news articles on the
+        website when they have an `article`. Anyone can read the
         published ones; staff see every one and edit them. Highest priority
         first, then newest.
       requestBody:
@@ -5823,7 +5832,8 @@ paths:
       operationId: news_bulletins_retrieve
       description: |-
         Messages from the channel, shown between programmes by the on-air
-        graphics and in the infographics rotation. Anyone can read the
+        graphics and in the infographics rotation, and as news articles on the
+        website when they have an `article`. Anyone can read the
         published ones; staff see every one and edit them. Highest priority
         first, then newest.
       parameters:
@@ -5960,7 +5970,8 @@ paths:
       operationId: news_bulletins_partial_update
       description: |-
         Messages from the channel, shown between programmes by the on-air
-        graphics and in the infographics rotation. Anyone can read the
+        graphics and in the infographics rotation, and as news articles on the
+        website when they have an `article`. Anyone can read the
         published ones; staff see every one and edit them. Highest priority
         first, then newest.
       parameters:
@@ -6102,7 +6113,8 @@ paths:
       operationId: news_bulletins_destroy
       description: |-
         Messages from the channel, shown between programmes by the on-air
-        graphics and in the infographics rotation. Anyone can read the
+        graphics and in the infographics rotation, and as news articles on the
+        website when they have an `article`. Anyone can read the
         published ones; staff see every one and edit them. Highest priority
         first, then newest.
       parameters:
@@ -21302,6 +21314,25 @@ components:
         onInfographics:
           description: Shown in the infographics rotation.
           type: boolean
+        article:
+          description: 'The full article on the website, in Markdown. Empty: no article.'
+          type: string
+          maxLength: 50000
+        slug:
+          description: "The article's address on the website: /news/<slug>. Fixed once the bulletin has been published."
+          nullable: true
+          oneOf:
+            - type: string
+              maxLength: 80
+              pattern: ^[-a-zA-Z0-9_]+$
+            - type: string
+              maxLength: 0
+        publishedTime:
+          description: 'When readers first could see it: publishing, or `starts_at` if that is later.'
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
       required:
         - createdTime
         - heading
@@ -21309,6 +21340,7 @@ components:
         - isCurrent
         - pageSeconds
         - pages
+        - publishedTime
         - readingSeconds
         - text
         - updatedTime
@@ -21348,6 +21380,19 @@ components:
         onInfographics:
           description: Shown in the infographics rotation.
           type: boolean
+        article:
+          description: 'The full article on the website, in Markdown. Empty: no article.'
+          type: string
+          maxLength: 50000
+        slug:
+          description: "The article's address on the website: /news/<slug>. Fixed once the bulletin has been published."
+          nullable: true
+          oneOf:
+            - type: string
+              maxLength: 80
+              pattern: ^[-a-zA-Z0-9_]+$
+            - type: string
+              maxLength: 0
       required:
         - heading
         - text
@@ -25743,6 +25788,34 @@ components:
         - firstName
         - lastName
         - password
+    NewsBulletinsCreateArticleErrorComponent:
+      type: object
+      properties:
+        attr:
+          description: '* `article` - article'
+          type: string
+          enum:
+            - article
+        code:
+          description: |-
+            * `invalid` - invalid
+            * `max_length` - max_length
+            * `null` - null
+            * `null_characters_not_allowed` - null_characters_not_allowed
+            * `surrogate_characters_not_allowed` - surrogate_characters_not_allowed
+          type: string
+          enum:
+            - invalid
+            - max_length
+            - 'null'
+            - null_characters_not_allowed
+            - surrogate_characters_not_allowed
+        detail:
+          type: string
+      required:
+        - attr
+        - code
+        - detail
     NewsBulletinsCreateEndsAtErrorComponent:
       type: object
       properties:
@@ -25783,6 +25856,8 @@ components:
           priority: '#/components/schemas/NewsBulletinsCreatePriorityErrorComponent'
           on_air: '#/components/schemas/NewsBulletinsCreateOnAirErrorComponent'
           on_infographics: '#/components/schemas/NewsBulletinsCreateOnInfographicsErrorComponent'
+          article: '#/components/schemas/NewsBulletinsCreateArticleErrorComponent'
+          slug: '#/components/schemas/NewsBulletinsCreateSlugErrorComponent'
       oneOf:
         - $ref: '#/components/schemas/NewsBulletinsCreateNonFieldErrorsErrorComponent'
         - $ref: '#/components/schemas/NewsBulletinsCreateHeadingErrorComponent'
@@ -25794,6 +25869,8 @@ components:
         - $ref: '#/components/schemas/NewsBulletinsCreatePriorityErrorComponent'
         - $ref: '#/components/schemas/NewsBulletinsCreateOnAirErrorComponent'
         - $ref: '#/components/schemas/NewsBulletinsCreateOnInfographicsErrorComponent'
+        - $ref: '#/components/schemas/NewsBulletinsCreateArticleErrorComponent'
+        - $ref: '#/components/schemas/NewsBulletinsCreateSlugErrorComponent'
     NewsBulletinsCreateErrorResponse400:
       discriminator:
         propertyName: type
@@ -25951,6 +26028,34 @@ components:
         - attr
         - code
         - detail
+    NewsBulletinsCreateSlugErrorComponent:
+      type: object
+      properties:
+        attr:
+          description: '* `slug` - slug'
+          type: string
+          enum:
+            - slug
+        code:
+          description: |-
+            * `invalid` - invalid
+            * `max_length` - max_length
+            * `null_characters_not_allowed` - null_characters_not_allowed
+            * `surrogate_characters_not_allowed` - surrogate_characters_not_allowed
+            * `unique` - unique
+          type: string
+          enum:
+            - invalid
+            - max_length
+            - null_characters_not_allowed
+            - surrogate_characters_not_allowed
+            - unique
+        detail:
+          type: string
+      required:
+        - attr
+        - code
+        - detail
     NewsBulletinsCreateStartsAtErrorComponent:
       type: object
       properties:
@@ -26055,8 +26160,10 @@ components:
         propertyName: attr
         mapping:
           placement: '#/components/schemas/NewsBulletinsListPlacementErrorComponent'
+          slug: '#/components/schemas/NewsBulletinsListSlugErrorComponent'
       oneOf:
         - $ref: '#/components/schemas/NewsBulletinsListPlacementErrorComponent'
+        - $ref: '#/components/schemas/NewsBulletinsListSlugErrorComponent'
     NewsBulletinsListErrorResponse400:
       discriminator:
         propertyName: type
@@ -26085,6 +26192,25 @@ components:
         - attr
         - code
         - detail
+    NewsBulletinsListSlugErrorComponent:
+      type: object
+      properties:
+        attr:
+          description: '* `slug` - slug'
+          type: string
+          enum:
+            - slug
+        code:
+          description: '* `null_characters_not_allowed` - null_characters_not_allowed'
+          type: string
+          enum:
+            - null_characters_not_allowed
+        detail:
+          type: string
+      required:
+        - attr
+        - code
+        - detail
     NewsBulletinsListValidationError:
       type: object
       properties:
@@ -26097,6 +26223,34 @@ components:
       required:
         - errors
         - type
+    NewsBulletinsPartialUpdateArticleErrorComponent:
+      type: object
+      properties:
+        attr:
+          description: '* `article` - article'
+          type: string
+          enum:
+            - article
+        code:
+          description: |-
+            * `invalid` - invalid
+            * `max_length` - max_length
+            * `null` - null
+            * `null_characters_not_allowed` - null_characters_not_allowed
+            * `surrogate_characters_not_allowed` - surrogate_characters_not_allowed
+          type: string
+          enum:
+            - invalid
+            - max_length
+            - 'null'
+            - null_characters_not_allowed
+            - surrogate_characters_not_allowed
+        detail:
+          type: string
+      required:
+        - attr
+        - code
+        - detail
     NewsBulletinsPartialUpdateEndsAtErrorComponent:
       type: object
       properties:
@@ -26137,6 +26291,8 @@ components:
           priority: '#/components/schemas/NewsBulletinsPartialUpdatePriorityErrorComponent'
           on_air: '#/components/schemas/NewsBulletinsPartialUpdateOnAirErrorComponent'
           on_infographics: '#/components/schemas/NewsBulletinsPartialUpdateOnInfographicsErrorComponent'
+          article: '#/components/schemas/NewsBulletinsPartialUpdateArticleErrorComponent'
+          slug: '#/components/schemas/NewsBulletinsPartialUpdateSlugErrorComponent'
       oneOf:
         - $ref: '#/components/schemas/NewsBulletinsPartialUpdateNonFieldErrorsErrorComponent'
         - $ref: '#/components/schemas/NewsBulletinsPartialUpdateHeadingErrorComponent'
@@ -26148,6 +26304,8 @@ components:
         - $ref: '#/components/schemas/NewsBulletinsPartialUpdatePriorityErrorComponent'
         - $ref: '#/components/schemas/NewsBulletinsPartialUpdateOnAirErrorComponent'
         - $ref: '#/components/schemas/NewsBulletinsPartialUpdateOnInfographicsErrorComponent'
+        - $ref: '#/components/schemas/NewsBulletinsPartialUpdateArticleErrorComponent'
+        - $ref: '#/components/schemas/NewsBulletinsPartialUpdateSlugErrorComponent'
     NewsBulletinsPartialUpdateErrorResponse400:
       discriminator:
         propertyName: type
@@ -26299,6 +26457,34 @@ components:
             - max_value
             - min_value
             - 'null'
+        detail:
+          type: string
+      required:
+        - attr
+        - code
+        - detail
+    NewsBulletinsPartialUpdateSlugErrorComponent:
+      type: object
+      properties:
+        attr:
+          description: '* `slug` - slug'
+          type: string
+          enum:
+            - slug
+        code:
+          description: |-
+            * `invalid` - invalid
+            * `max_length` - max_length
+            * `null_characters_not_allowed` - null_characters_not_allowed
+            * `surrogate_characters_not_allowed` - surrogate_characters_not_allowed
+            * `unique` - unique
+          type: string
+          enum:
+            - invalid
+            - max_length
+            - null_characters_not_allowed
+            - surrogate_characters_not_allowed
+            - unique
         detail:
           type: string
       required:
@@ -28169,6 +28355,19 @@ components:
         onInfographics:
           description: Shown in the infographics rotation.
           type: boolean
+        article:
+          description: 'The full article on the website, in Markdown. Empty: no article.'
+          type: string
+          maxLength: 50000
+        slug:
+          description: "The article's address on the website: /news/<slug>. Fixed once the bulletin has been published."
+          nullable: true
+          oneOf:
+            - type: string
+              maxLength: 80
+              pattern: ^[-a-zA-Z0-9_]+$
+            - type: string
+              maxLength: 0
     PatchedCategoryRequest:
       type: object
       properties:

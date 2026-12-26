@@ -76,6 +76,29 @@ const categories = [
   { id: 112, name: "Beredskap", desc: "", videocount: 0 },
 ];
 
+const newsArticle = {
+  id: 9,
+  heading: "Direkte fra havna",
+  text: "Vi sender fra havna.\n\nFølg med fra klokka 11.",
+  template: "standard",
+  pages: ["Vi sender fra havna.", "Følg med fra klokka 11."],
+  pageSeconds: [5, 5],
+  readingSeconds: 10,
+  createdTime: "2026-11-15T10:00:00Z",
+  updatedTime: "2026-11-15T10:00:00Z",
+  publishedTime: "2026-11-15T10:00:00Z",
+  isPublished: true,
+  isCurrent: true,
+  startsAt: null,
+  endsAt: "2099-01-01T00:00:00Z",
+  priority: 0,
+  onAir: true,
+  onInfographics: true,
+  article:
+    "Havna er **åpen**.\n\n## Program\n\n- Båter\n\n<b>rå HTML</b>\n\nSe [sendeplanen](/schedule).",
+  slug: "direkte-fra-havna",
+};
+
 /** More than four pages of them, so the archive has pagination to draw. */
 const ARCHIVE_COUNT = 100;
 
@@ -300,6 +323,22 @@ createServer((request, response) => {
         video(20, "Tredje episode", 3),
         video(10, "Første episode", 1),
       ],
+    });
+  }
+
+  // One news article, for the news pages and the front page's link to it.
+  if (url.pathname === "/api/news/bulletins") {
+    const slug = url.searchParams.get("slug");
+    const results =
+      url.searchParams.get("placement") === "web" &&
+      (slug === null || slug === newsArticle.slug)
+        ? [newsArticle]
+        : [];
+    return json(response, 200, {
+      count: results.length,
+      next: null,
+      previous: null,
+      results,
     });
   }
 
