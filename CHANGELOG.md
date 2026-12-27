@@ -1,6 +1,13 @@
 2025-05-31 
 # Changelog
 
+## [3.19.0](https://github.com/Frikanalen/frontend/compare/v3.18.0...v3.19.0) (2026-12-27)
+
+
+### Features
+
+* **schedule:** list the day as programmes, not as blocks of airtime ([#183](https://github.com/Frikanalen/frontend/issues/183)) ([a329280](https://github.com/Frikanalen/frontend/commit/a3292808c27ae41170c2510699dcfed855608b34))
+
 ## [3.18.0](https://github.com/Frikanalen/frontend/compare/v3.17.1...v3.18.0) (2026-12-26)
 
 
