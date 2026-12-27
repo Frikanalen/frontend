@@ -31,7 +31,7 @@ const fetchScheduleDay = async (date: string, generation: string): Promise<Sched
 
 /**
  * Whose airtime the day is, cached like the day's programmes. The listing
- * works without it, so an API that cannot answer costs the headings only.
+ * works without it, so an API that cannot answer costs only the names of the holders.
  */
 const fetchGrantsDay = async (date: string, generation: string): Promise<PublicGrant[]> => {
   "use cache";
@@ -72,7 +72,7 @@ const DayItems = async ({ params }: { params: ScheduleParams }) => {
     fetchScheduleDay(day, scheduleGeneration()),
     fetchGrantsDay(day, scheduleGeneration()),
   ]);
-  return <ScheduleItemList items={items} grants={grants} />;
+  return <ScheduleItemList items={items} grants={grants} date={day} />;
 };
 
 /**

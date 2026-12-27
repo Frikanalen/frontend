@@ -84,7 +84,7 @@ describe("ScheduleItemList", () => {
     expect(screen.queryByText("Presentert av")).toBeNull();
   });
 
-  it("groups programmes under the organization whose airtime it is", () => {
+  it("names the maker on every row, and the holder only when it is another", () => {
     const grant = {
       id: 7,
       organization: { id: 1, name: "Norsk Presse", fkmember: true },
@@ -92,33 +92,45 @@ describe("ScheduleItemList", () => {
       endtime: "2026-08-21T21:00:00+02:00",
       station: false,
     };
-    const by = (item: ScheduleitemRead, name: string, grant: number | null) =>
-      ({
-        ...item,
-        grant,
-        video: { ...item.video, organization: { id: item.id, name, description: "" } },
-      }) as ScheduleitemRead;
+    const guest = program(4, "Gjestespill", "20:30");
+    const visitors = { ...guest.video!.organization, name: "Havneforeningen" };
     render(
       <ScheduleItemList
         items={[
           { ...evening, grant: 7 },
-          by(program(4, "Gjestespill", "20:30"), "Havneforeningen", 7),
-          by(smallHours, "Frikanalen", null),
+          { ...guest, grant: 7, video: { ...guest.video!, organization: visitors } },
         ]}
+        grants={[grant]}
+      />,
+    );
+
+    expect(screen.queryAllByRole("heading", { name: /Sendetid/ })).toHaveLength(0);
+    expect(screen.getByRole("link", { name: "Norsk Presse" })).toBeDefined();
+    const guestLine = screen.getByRole("link", { name: "Havneforeningen" }).parentElement!;
+    expect(guestLine.textContent).toBe("Havneforeningen, i sendetiden til Norsk Presse");
+  });
+
+  it("lists airtime without a programme only while it is to come, on the day it starts", () => {
+    const airtime = (id: number, name: string, from: string, to: string) => ({
+      id,
+      organization: { id, name, fkmember: true },
+      starttime: from,
+      endtime: to,
+      station: false,
+    });
+    render(
+      <ScheduleItemList
+        items={[]}
+        date="2126-08-21"
         grants={[
-          grant,
-          { ...grant, id: 8, organization: { id: 9, name: "Sjakklubben", fkmember: true } },
+          airtime(1, "Sjakklubben", "2126-08-21T20:00:00+02:00", "2126-08-21T21:00:00+02:00"),
+          airtime(2, "Natteravnene", "2126-08-20T23:45:00+02:00", "2126-08-21T00:25:00+02:00"),
+          airtime(3, "Fortidslaget", "2026-01-21T20:00:00+01:00", "2026-01-21T21:00:00+01:00"),
         ]}
       />,
     );
 
-    const heading = screen.getByRole("heading", { name: /Norsk Presse/ });
-    expect(heading.closest("section")!.textContent).toContain("20:00–21:00");
-    // Its own programme does not repeat the name; a guest's names its maker.
-    expect(screen.getAllByText("Norsk Presse")).toHaveLength(1);
-    expect(screen.getByText("Havneforeningen")).toBeDefined();
-    // Outside any grant, and a grant that passed with nothing in it.
-    expect(screen.getByRole("heading", { name: "Fra Frikanalen" })).toBeDefined();
-    expect(screen.getByText("Sendetiden ble ikke brukt.")).toBeDefined();
+    expect(screen.getAllByText("Programmet er ikke klart ennå")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Sjakklubben" })).toBeDefined();
   });
 });
