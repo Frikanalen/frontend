@@ -11,6 +11,7 @@ import { EditorInfo } from "@/app/organization/[organizationId]/EditorInfo";
 import { ArchiveSearch } from "@/app/video/ArchiveSearch";
 import { Metadata } from "next";
 import { loadOrganization } from "@/app/organization/[organizationId]/loadOrganization";
+import { linkSummary, siteOpenGraph } from "@/lib/linkPreview";
 import { OrganizationParams, parseParamsOr404 } from "@/lib/routeParams";
 import { SuspendedNotice } from "@/components/suspended/SuspendedNotice";
 
@@ -33,13 +34,20 @@ export async function generateMetadata({ params }: OrgPageProps): Promise<Metada
       robots: { index: false },
     };
 
+  const description =
+    linkSummary(organization.description) || `Programmer fra ${organization.name} på Frikanalen.`;
+
+  // The picture comes from opengraph-image.tsx next to this file.
   return {
     title: `${organization.name} - Frikanalen`,
-    description: `${organization.description} - Frikanalen`,
+    description,
     authors: {
       name: organization.name,
     },
     openGraph: {
+      ...siteOpenGraph,
+      title: organization.name,
+      description,
       url: `https://frikanalen.tv/organization/${organization.id}`,
     },
   };

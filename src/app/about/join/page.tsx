@@ -3,8 +3,9 @@ import Link from "next/link";
 import { AboutHeading } from "@/app/about/AboutHeading";
 
 export const metadata: Metadata = {
-  title: "Bli medlem",
-  description: "Bli medlem i Frikanalen",
+  title: "Bli medlem - Frikanalen",
+  description:
+    "Er dere en frivillig organisasjon? Som medlem får dere sendetid på kanalen og plass i arkivet.",
 };
 
 const BENEFITS = [

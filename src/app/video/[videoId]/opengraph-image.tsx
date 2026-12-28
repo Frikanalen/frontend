@@ -1,23 +1,19 @@
+import { linkPreviewImage, linkPreviewSize } from "@/components/linkPreviewImage";
 import { ssrVideosRetrieve } from "@/generated/ssr/videos/videos";
-import { notFound } from "next/navigation";
 import { VideoParams, parseParamsOr404 } from "@/lib/routeParams";
 
-export const alt = "";
-export const size = { width: 1200, height: 630 };
+export const alt = "Video på Frikanalen";
+export const size = linkPreviewSize;
+export const contentType = "image/png";
 
-export const contentTypes = "image/jpeg";
-
+/**
+ * Link-preview picture for a video without a still: its title. The page's
+ * metadata points at the still itself when there is one. A video that can't
+ * be shown gets the channel's own picture, without its title.
+ */
 export default async function Image({ params }: { params: Promise<{ videoId: string }> }) {
   const { videoId } = await parseParamsOr404(VideoParams, params);
-
   const { data: video, status } = await ssrVideosRetrieve(videoId);
-  if (status !== 200)
-    throw new Error(
-      `Unexpected status code ${status} when fetching video ${videoId} from ssrVideosRetrieve`,
-    );
-
-  const thumbnail = video.files.largeThumb;
-  if (!thumbnail) return notFound();
-
-  return await fetch(thumbnail.url);
+  if (status !== 200) return linkPreviewImage();
+  return linkPreviewImage({ headline: video.name, address: video.organization.name });
 }
