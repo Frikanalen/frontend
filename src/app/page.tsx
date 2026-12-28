@@ -2,7 +2,8 @@ import { Live } from "@/components/stream/live";
 import { getScheduleForToday } from "@/app/getScheduleForToday";
 import { StageLight } from "@/app/frontpage/StageLight";
 import { NowNextPanel } from "@/app/frontpage/NowNextPanel";
-import { TonightStrip } from "@/app/frontpage/TonightStrip";
+import { onePerOrganization } from "@/app/frontpage/selection";
+import { Wing } from "@/app/frontpage/Wing";
 import { FromArchive } from "@/app/frontpage/FromArchive";
 import { LatestNews } from "@/app/frontpage/LatestNews";
 import { fetchArticles, frontPageArticles } from "@/app/news/articles";
@@ -13,8 +14,11 @@ import { Suspense } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 
+/** How far back to look for four organizations, past one that uploads a lot at once. */
+const NEWEST = 100;
+
 /**
- * The newest programmes published to the web, shared by every visitor for a
+ * The newest programme of each organization, shared by every visitor for a
  * minute. Throws on a bad answer so that the failure isn't what gets cached.
  */
 const fetchNewestVideos = async (): Promise<Video[]> => {
@@ -25,10 +29,10 @@ const fetchNewestVideos = async (): Promise<Video[]> => {
   const { data, status } = await ssrVideosList({
     publish_on_web: true,
     ordering: "-created_time",
-    limit: 4,
+    limit: NEWEST,
   });
   if (status !== 200) throw new Error(`the API answered ${status}`);
-  return data.results ?? [];
+  return onePerOrganization(data.results ?? []);
 };
 
 /**
@@ -47,7 +51,6 @@ const NewestVideos = async () => {
 };
 
 const NowNext = async () => <NowNextPanel schedule={await getScheduleForToday()} />;
-const Tonight = async () => <TonightStrip schedule={await getScheduleForToday()} />;
 
 /** The articles that are still news. Like the archive, the page does without them if it must. */
 const News = async () => {
@@ -124,23 +127,26 @@ export default function Home() {
             <News />
           </Suspense>
           <Suspense fallback={null}>
-            <Tonight />
-          </Suspense>
-          <Suspense fallback={null}>
             <NewestVideos />
           </Suspense>
         </div>
       </div>
 
-      <section aria-labelledby="join-heading" className="-mb-16 bg-brand-deep text-white">
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-x-16 gap-y-6 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:py-20">
+      <section
+        aria-labelledby="join-heading"
+        className="relative -mb-16 overflow-hidden bg-[#0b4d3e] text-white"
+      >
+        {/* Behind the text, and clear of it: to its right where there is room,
+            below it where there isn't. */}
+        <Wing className="absolute -right-28 -bottom-72 h-[30rem] lg:-top-24 lg:-right-10 lg:bottom-auto lg:h-[62rem]" />
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-16 pb-56 sm:px-6 lg:py-24">
           <h2
-            className="text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl"
+            className="max-w-[10em] text-5xl leading-[1.02] font-extrabold tracking-tighter sm:text-6xl"
             id="join-heading"
           >
             Lag fjernsyn selv.
           </h2>
-          <div className="flex flex-col gap-5">
+          <div className="flex max-w-lg flex-col gap-6">
             <p className="text-lg text-[#cfe9c8]">
               Er dere en frivillig organisasjon? Som medlem får dere sendetid på kanalen og plass i
               arkivet.

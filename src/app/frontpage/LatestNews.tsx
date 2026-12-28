@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionHeading } from "@/app/frontpage/SectionHeading";
 import { dateOf, summaryOf } from "@/app/news/articles";
 import type { Bulletin } from "@/generated/frikanalenDjangoAPI.schemas";
 
@@ -6,14 +7,7 @@ import type { Bulletin } from "@/generated/frikanalenDjangoAPI.schemas";
 export const LatestNews = ({ articles }: { articles: Bulletin[] }) =>
   articles.length === 0 ? null : (
     <section aria-labelledby="news-heading" className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t-2 border-foreground pt-4">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl" id="news-heading">
-          Nyheter
-        </h2>
-        <Link className="py-1 font-semibold text-primary-700 hover:underline" href="/news">
-          Alle nyheter →
-        </Link>
-      </div>
+      <SectionHeading href="/news" id="news-heading" more="Alle nyheter" title="Nyheter" />
       {/* A single article keeps a readable width rather than filling the row. */}
       <ul className="flex flex-col gap-x-10 gap-y-8 lg:flex-row">
         {articles.map((article) => (

@@ -33,8 +33,12 @@
  * (StageLight.tsx). The light is painted once, behind the channel bar and the
  * stage together, so there is no seam between them; it is sized in rem since
  * the page goes on below the stage, on paper of its own.
+ *
+ * On navigation Next keeps the page it leaves in the document, its <main>
+ * hidden with an inline style, so a light in there doesn't count. Asked here
+ * and not in an effect: a visitor can leave before the effect has run.
  */
-:root:has([data-stage-light]) {
+:root:has(main:not([style*="display: none"]) [data-stage-light]) {
   [data-channel] {
     background: radial-gradient(
       ellipse 125% 60rem at calc(var(--light-x) * 1%)
