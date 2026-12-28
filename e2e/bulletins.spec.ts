@@ -132,6 +132,23 @@ test.describe("bulletins", () => {
     expect((created[0] as { endsAt: string }).endsAt).toMatch(/T12:00:00/);
   });
 
+  test("keeps every button on a phone's screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 760 });
+    await page.route("**/api/news/bulletins?**", (route) =>
+      route.fulfill({ status: 200, json: page_([bulletin({ isPublished: false })]) }),
+    );
+    await page.goto("/schedule/plan/bulletins");
+    await waitForHydration(page);
+    await page.getByRole("button", { name: "Endre" }).click();
+
+    const form = page.getByRole("form", { name: "Endre melding" });
+    for (const name of ["Slett meldingen", "Avbryt", "Lagre som utkast", "Publiser"]) {
+      const button = form.getByRole("button", { name });
+      await button.scrollIntoViewIfNeeded();
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test("writes an article to go with a bulletin", async ({ page }) => {
     const created: unknown[] = [];
     await page.route("**/api/news/bulletins?**", (route) =>
