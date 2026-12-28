@@ -1,5 +1,7 @@
-export const Logo = (props: { className?: string }) => (
-  <svg className={props.className} viewBox="0 0 240 52" fill="none">
+import type { SVGProps } from "react";
+
+export const Logo = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 240 52" fill="none" {...props}>
     <g clipPath="url(#clip0)">
       <path
         d="M43.58 0.0200273C43.7513 -0.0340191 43.9363 -0.0239476 44.1007 0.0483648C44.2651 0.120677 44.3976 0.250296 44.4734 0.413058C44.5493 0.575821 44.5634 0.760622 44.5131 0.933011C44.4628 1.1054 44.3515 1.25362 44.2 1.35003L27.69 15.43C27.0506 15.9994 26.2821 16.4044 25.451 16.61C24.6198 16.8156 23.7511 16.8156 22.92 16.61L0.780014 12.09C-0.219986 11.86 -0.299986 10.84 0.780014 10.59L43.58 0.0200273Z"
@@ -38,10 +40,7 @@ export const Logo = (props: { className?: string }) => (
         d="M181.25 36.01L179.42 31.25H170.18L168.39 36.01H165.5L173.83 15.78H175.83L184.16 36.01H181.25ZM170.97 29.18H178.63L174.82 19.07L170.97 29.18Z"
         fill="currentColor"
       />
-      <path
-        d="M189.98 33.59H201.84V36.01H187.36V16.17H189.98V33.59Z"
-        fill="currentColor"
-      />
+      <path d="M189.98 33.59H201.84V36.01H187.36V16.17H189.98V33.59Z" fill="currentColor" />
       <path
         d="M217.39 27.04H206.92V33.59H218.78V36.01H204.3V16.17H218.78V18.59H206.92V24.59H217.39V27.04Z"
         fill="currentColor"

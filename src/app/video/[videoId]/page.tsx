@@ -8,6 +8,7 @@ import { cacheableResponse } from "@/lib/cacheableResponse";
 import { VideoCardForAdmin } from "@/app/video/[videoId]/VideoCardForAdmin";
 import { ssrVideosRetrieve } from "@/generated/ssr/videos/videos";
 import { Metadata } from "next";
+import { linkSummary, siteOpenGraph } from "@/lib/linkPreview";
 import { VideoParams, parseParamsOr404 } from "@/lib/routeParams";
 import { videoStartTimeFrom } from "@/app/video/[videoId]/videoStartTime";
 import { SuspendedNotice, suspendedOrganizationFrom } from "@/components/suspended/SuspendedNotice";
@@ -57,19 +58,32 @@ export async function generateMetadata({ params }: VideoPageProps): Promise<Meta
       title: "Frikanalen",
     };
 
+  const by = `Video av ${video.organization.name}`;
+  const description = linkSummary(video.description ? `${by}: ${video.description}` : `${by}.`);
+  const still = video.files.largeThumb;
+
   return {
     title: `${video.name} - Frikanalen`,
     authors: {
       name: video.organization.name,
       url: `https://frikanalen.tv/organization/${video.organization.id}`,
     },
+    description,
     openGraph: {
+      ...siteOpenGraph,
       type: "video.episode",
+      title: video.name,
+      description,
       duration: video.durationSec,
       releaseDate: video.createdTime,
       url: `https://frikanalen.tv/video/${video.id}`,
+      // Without a still, the picture comes from opengraph-image.tsx next to
+      // this file; an `images` key, even an empty one, would replace it. The
+      // stills vary in height, so their size is left for the reader to find.
+      ...(still && {
+        images: [{ url: still.url, type: still.mimeType ?? undefined, alt: video.name }],
+      }),
     },
-    description: `Video av ${video.organization.name}: ${video.description || ""}`,
   };
 }
 

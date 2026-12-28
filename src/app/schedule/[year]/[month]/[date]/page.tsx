@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { format } from "date-fns";
+import { nb } from "date-fns/locale/nb";
 import { Suspense } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
@@ -12,6 +15,17 @@ import { formatOsloDateISO } from "@/lib/formatOsloDateISO";
 import { scheduleGeneration } from "@/lib/scheduleChanges";
 
 type ScheduleParams = Promise<{ year: string; month: string; date: string }>;
+
+export async function generateMetadata({ params }: { params: ScheduleParams }): Promise<Metadata> {
+  const { year, month, date } = await parseParamsOr404(ScheduleDateParams, params);
+  const day = format(new Date(Number(year), Number(month) - 1, Number(date)), "EEEE d. MMMM yyyy", {
+    locale: nb,
+  });
+  return {
+    title: `Sendeplan for ${day} - Frikanalen`,
+    description: `Programmene på Frikanalen ${day}.`,
+  };
+}
 
 /**
  * One day's schedule, shared by every visitor until Django says the schedule

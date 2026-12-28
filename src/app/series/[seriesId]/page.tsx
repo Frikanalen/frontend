@@ -5,6 +5,7 @@ import { orderSeriesEpisodes } from "@/app/series/orderSeriesEpisodes";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { linkSummary, siteOpenGraph } from "@/lib/linkPreview";
 import { SeriesParams, parseParamsOr404 } from "@/lib/routeParams";
 import { Suspense } from "react";
 import { cacheLife, cacheTag } from "next/cache";
@@ -35,13 +36,19 @@ export async function generateMetadata({ params }: SeriesPageProps): Promise<Met
   const { series: response } = await loadSeries(seriesId);
   if (response.status !== 200 || !response.data.organization.fkmember)
     return { title: "Frikanalen" };
+  const { id, name, synopsis, imageUrl, organization } = response.data;
+  const description = linkSummary(synopsis) || `Serie av ${organization.name} på Frikanalen.`;
   return {
-    title: `${response.data.name} – Frikanalen`,
-    description: response.data.synopsis,
+    title: `${name} – Frikanalen`,
+    description,
     openGraph: {
-      type: "website",
-      url: `https://frikanalen.tv/series/${response.data.id}`,
-      images: response.data.imageUrl ? [response.data.imageUrl] : undefined,
+      ...siteOpenGraph,
+      title: name,
+      description,
+      url: `https://frikanalen.tv/series/${id}`,
+      // Without an image, the picture comes from opengraph-image.tsx next to
+      // this file; an `images` key, even an empty one, would replace it.
+      ...(imageUrl && { images: [{ url: imageUrl, alt: name }] }),
     },
   };
 }

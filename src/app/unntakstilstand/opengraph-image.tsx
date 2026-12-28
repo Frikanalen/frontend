@@ -1,14 +1,10 @@
-import { ImageResponse } from "next/og";
-import { LinkPreviewCard } from "@/components/LinkPreviewCard";
+import { linkPreviewImage, linkPreviewSize } from "@/components/linkPreviewImage";
 
 export const alt = "Frikanalen i unntakstilstand";
-export const size = { width: 1200, height: 630 };
+export const size = linkPreviewSize;
 export const contentType = "image/png";
 
-// Link-preview card for /unntakstilstand: the headline in white on black.
+/** Link-preview picture for /unntakstilstand: its headline. */
 export default function Image() {
-  return new ImageResponse(
-    <LinkPreviewCard address="frikanalen.tv/unntakstilstand" headline={alt} />,
-    size,
-  );
+  return linkPreviewImage({ headline: alt, address: "frikanalen.tv/unntakstilstand" });
 }

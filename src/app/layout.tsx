@@ -9,6 +9,7 @@ import Link from "next/link";
 import { BrandStripe } from "@/components/layout/BrandStripe";
 import { Footer } from "@/components/layout/Footer";
 import { getCurrentUser } from "@/lib/getCurrentUser";
+import { siteOpenGraph } from "@/lib/linkPreview";
 import Head from "next/head";
 
 // One family for everything: a Norwegian open-source grotesque with enough
@@ -26,8 +27,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://frikanalen.tv"),
-  title: "Frikanalen",
-  description: "Frikanalen er sivilsamfunnets videoplatform",
+  title: "Frikanalen - sivilsamfunnets egen TV-kanal",
+  description:
+    "Frikanalen tilhører sivilsamfunnet. Organisasjonene sender programmene, og organisasjonene styrer kanalen.",
+  // Link previews take each page's own title and description, and the picture
+  // from opengraph-image.tsx next to this file.
+  openGraph: siteOpenGraph,
 };
 
 export default function RootLayout({
