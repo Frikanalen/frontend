@@ -279,7 +279,7 @@ export const readOnlyReason = (
   return LOCKED;
 };
 
-const LOCKED = "Fristen er passert og listen er låst.";
+const LOCKED = "Listen er låst fordi sendeplanen for uken er ferdig.";
 
 /** Whether the list is read-only only because its deadline passed, which a
  * late-change request can undo. */

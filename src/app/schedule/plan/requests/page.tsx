@@ -22,8 +22,8 @@ export default async function Page() {
   return (
     <main className="w-full max-w-7xl grow space-y-5 px-4 pt-10 pb-10 sm:px-6">
       <PlanHeader title="Forespørsler">
-        Organisasjonenes forespørsler om fast sendeflate, sendetid én gang og endring etter fristen.
-        Svaret vises for organisasjonen.
+        Organisasjonenes forespørsler om fast sendeflate, sendetid én gang og endring etter at
+        listen er låst. Svaret vises for organisasjonen.
       </PlanHeader>
       <StaffQueue />
     </main>

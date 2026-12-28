@@ -40,7 +40,7 @@ export type AnyRequest = {
 
 export const KIND_LABELS: Record<RequestKind, string> = {
   airtime: "Sendetid én gang",
-  exemption: "Endring etter fristen",
+  exemption: "Endring av låst liste",
   creation: "Fast sendeflate",
   ownership: "Overta sendeflate",
 };

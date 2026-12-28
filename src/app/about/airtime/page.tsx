@@ -26,7 +26,7 @@ const STEPS = [
             tidsrom som tilhører én medlemsorganisasjon, for eksempel hver torsdag kl. 19.00–20.00.
             Organisasjonen får sendetid for hver dag flaten gjelder, uten å måtte be om det.
             Sendetiden for en uke opprettes natt til mandag to uker før, så organisasjonen har en
-            uke på å planlegge før fristen.
+            uke på å planlegge før uken låses.
           </li>
           <li>
             <strong>Enkeltvis, etter avtale.</strong> Frikanalen kan også gi sendetid én gang, for
@@ -68,11 +68,11 @@ const STEPS = [
           blir til. Slik kan seere og programoversikter vite hva som sendes en uke i forveien.
         </p>
         <p>
-          Trenger en organisasjon å endre noe etter fristen, for eksempel rundt en direktesending,
-          kan den be Frikanalen om det.
+          Trenger en organisasjon å endre noe etter at uken er låst, for eksempel rundt en
+          direktesending, kan den be Frikanalen om det.
         </p>
         <p>
-          Sendetid som ikke er fylt ved fristen, også tid som blir igjen etter siste program, går
+          Sendetid som ikke er fylt når uken låses, også tid som blir igjen etter siste program, går
           tapt for organisasjonen. Den kan da omdisponeres av Frikanalen. Blir den stående tom,
           viser kanalen grafikk med programoversikt og informasjon.
         </p>

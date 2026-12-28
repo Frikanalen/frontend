@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ organizationI
     <div className="grow space-y-5">
       <StudioHeader
         title="Sendetid"
-        intro="Her er sendetiden Frikanalen har gitt dere. Sett opp hva som skal sendes i hver av dem før fristen."
+        intro="Her er sendetiden Frikanalen har gitt dere. Sett opp hva som skal sendes i hver av dem før listen låses, natt til mandag uken før sending."
         action={
           <>
             <Link className="font-semibold text-link hover:underline" href="/schedule/plan/rules">
