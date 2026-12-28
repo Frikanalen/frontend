@@ -1,6 +1,13 @@
 2025-05-31 
 # Changelog
 
+## [3.20.0](https://github.com/Frikanalen/frontend/compare/v3.19.0...v3.20.0) (2026-12-28)
+
+
+### Features
+
+* **seo:** give every page a link preview ([#185](https://github.com/Frikanalen/frontend/issues/185)) ([c0036f2](https://github.com/Frikanalen/frontend/commit/c0036f2111fb9f9e7b748a748c30fc7e4bfe67aa))
+
 ## [3.19.0](https://github.com/Frikanalen/frontend/compare/v3.18.0...v3.19.0) (2026-12-27)
 
 
